@@ -1,6 +1,5 @@
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * Remote fonts are loaded with <link> tags in src/routes/__root.tsx.
  */
 @import "tailwindcss" source(none);
 @source "../src";
@@ -17,8 +16,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: "Manrope", sans-serif;
+  --font-sans: "Aptos", "Segoe UI", "Calibri", system-ui, sans-serif;
+  --font-display: "Aptos", "Segoe UI", "Calibri", system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -28,6 +27,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -40,41 +40,42 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
-  --color-brand-soft: var(--brand-soft);
   --color-brand-muted: var(--brand-muted);
   --color-brand-bright: var(--brand-bright);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
-  --color-navy-soft: var(--navy-soft);
 }
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.989 0.004 180);
-  --foreground: oklch(0.24 0.045 245);
+  --background: oklch(0.96 0.01 164.87);
+  --foreground: oklch(0.2701 0.0345 179.91);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.045 245);
+  --card-foreground: oklch(0.2701 0.0345 179.91);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.045 245);
-  --primary: oklch(0.29 0.055 242);
-  --primary-foreground: oklch(0.985 0.005 180);
-  --secondary: oklch(0.955 0.018 184);
-  --secondary-foreground: oklch(0.34 0.065 202);
-  --muted: oklch(0.965 0.008 210);
-  --muted-foreground: oklch(0.5 0.035 235);
-  --accent: oklch(0.94 0.03 184);
-  --accent-foreground: oklch(0.34 0.075 202);
+  --popover-foreground: oklch(0.2701 0.0345 179.91);
+  --primary: oklch(0.3164 0.0496 184.67);
+  --primary-foreground: oklch(0.9181 0.0292 153.33);
+  --primary-hover: oklch(0.3799 0.0629 185.54);
+  --secondary: oklch(0.929 0.025 167);
+  --secondary-foreground: oklch(0.3799 0.0629 185.54);
+  --muted: oklch(0.93 0.014 164.87);
+  --muted-foreground: oklch(0.48 0.035 179.91);
+  --accent: oklch(0.9181 0.0292 153.33);
+  --accent-foreground: oklch(0.3799 0.0629 185.54);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.9 0.015 210);
-  --input: oklch(0.9 0.015 210);
-  --ring: oklch(0.62 0.09 190);
-  --brand-soft: oklch(0.94 0.03 184);
-  --brand-muted: oklch(0.56 0.075 194);
-  --brand-bright: oklch(0.79 0.12 179);
+  --border: oklch(0.8675 0.0332 179.84);
+  --input: oklch(0.8675 0.0332 179.84);
+  --ring: oklch(0.7032 0.0905 175.81);
+  --brand-muted: oklch(0.7032 0.0905 175.81);
+  --brand-bright: oklch(0.79 0.105 171);
+  --cta: oklch(0.4518 0.0772 192.35);
+  --cta-foreground: oklch(0.9594 0.0191 140.5);
   --surface: oklch(1 0 0);
-  --surface-subtle: oklch(0.975 0.009 190);
-  --navy-soft: oklch(0.36 0.055 240);
+  --surface-subtle: oklch(0.9753 0.0058 153.78);
 }
 
 @layer base {
@@ -100,8 +101,8 @@
   }
 
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-accent-foreground);
+    background: var(--color-brand-muted);
+    color: var(--color-primary);
   }
 }
 
@@ -111,25 +112,27 @@
 
 @utility shadow-audit {
   box-shadow:
-    0 32px 80px -32px oklch(0.29 0.055 242 / 0.24),
-    0 8px 24px -12px oklch(0.29 0.055 242 / 0.12);
+    0 30px 80px -28px oklch(0.12 0.03 184.67 / 0.48),
+    0 0 32px -12px oklch(0.7032 0.0905 175.81 / 0.2);
 }
 
 @utility shadow-cta {
-  box-shadow: 0 12px 28px -14px oklch(0.29 0.055 242 / 0.55);
+  box-shadow: 0 0 18px oklch(0.7032 0.0905 175.81 / 0.28);
 }
 
-@utility audit-grid {
-  background-image:
-    linear-gradient(oklch(1 0 0 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(1 0 0 / 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
+@utility audit-dots {
+  background-image: radial-gradient(
+    circle,
+    oklch(0.7032 0.0905 175.81 / 0.28) 1.2px,
+    transparent 1.5px
+  );
+  background-size: 26px 26px;
 }
 
 @utility audit-glow {
   background: radial-gradient(
-    circle at 70% 30%,
-    oklch(0.7 0.1 185 / 0.2),
+    circle at 72% 30%,
+    oklch(0.7032 0.0905 175.81 / 0.18),
     transparent 58%
   );
 }
