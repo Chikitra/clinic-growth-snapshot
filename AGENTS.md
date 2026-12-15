@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Clinic audit questionnaire
+- Questions and options live only in `src/lib/clinic-audit.ts` (`AUDIT_QUESTIONS`); one generic screen renders them. Why: the questionnaire must stay editable without touching UI.
+- Answers are read and written only through `src/lib/clinic-audit-store.ts` (in-memory, mirrored to sessionStorage). Why: the results/scoring stage reads the same store.

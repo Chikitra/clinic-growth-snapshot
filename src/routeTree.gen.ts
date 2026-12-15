@@ -10,43 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ClinicAuditRouteImport } from './routes/clinic-audit'
+import { Route as ClinicAuditIndexRouteImport } from './routes/clinic-audit.index'
+import { Route as ClinicAuditResultsRouteImport } from './routes/clinic-audit.results'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ClinicAuditRoute = ClinicAuditRouteImport.update({
-  id: '/clinic-audit',
-  path: '/clinic-audit',
+const ClinicAuditIndexRoute = ClinicAuditIndexRouteImport.update({
+  id: '/clinic-audit/',
+  path: '/clinic-audit/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClinicAuditResultsRoute = ClinicAuditResultsRouteImport.update({
+  id: '/clinic-audit/results',
+  path: '/clinic-audit/results',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/clinic-audit': typeof ClinicAuditRoute
+  '/clinic-audit/results': typeof ClinicAuditResultsRoute
+  '/clinic-audit/': typeof ClinicAuditIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/clinic-audit': typeof ClinicAuditRoute
+  '/clinic-audit/results': typeof ClinicAuditResultsRoute
+  '/clinic-audit': typeof ClinicAuditIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/clinic-audit': typeof ClinicAuditRoute
+  '/clinic-audit/results': typeof ClinicAuditResultsRoute
+  '/clinic-audit/': typeof ClinicAuditIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/clinic-audit'
+  fullPaths: '/' | '/clinic-audit/results' | '/clinic-audit/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/clinic-audit'
-  id: '__root__' | '/' | '/clinic-audit'
+  to: '/' | '/clinic-audit/results' | '/clinic-audit'
+  id: '__root__' | '/' | '/clinic-audit/results' | '/clinic-audit/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ClinicAuditRoute: typeof ClinicAuditRoute
+  ClinicAuditResultsRoute: typeof ClinicAuditResultsRoute
+  ClinicAuditIndexRoute: typeof ClinicAuditIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clinic-audit': {
-      id: '/clinic-audit'
+    '/clinic-audit/': {
+      id: '/clinic-audit/'
       path: '/clinic-audit'
-      fullPath: '/clinic-audit'
-      preLoaderRoute: typeof ClinicAuditRouteImport
+      fullPath: '/clinic-audit/'
+      preLoaderRoute: typeof ClinicAuditIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clinic-audit/results': {
+      id: '/clinic-audit/results'
+      path: '/clinic-audit/results'
+      fullPath: '/clinic-audit/results'
+      preLoaderRoute: typeof ClinicAuditResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -70,7 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ClinicAuditRoute: ClinicAuditRoute,
+  ClinicAuditResultsRoute: ClinicAuditResultsRoute,
+  ClinicAuditIndexRoute: ClinicAuditIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
