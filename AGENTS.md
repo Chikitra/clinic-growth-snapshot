@@ -32,3 +32,5 @@ use the editor.
 ## Clinic audit questionnaire
 - Questions and options live only in `src/lib/clinic-audit.ts` (`AUDIT_QUESTIONS`); one generic screen renders them. Why: the questionnaire must stay editable without touching UI.
 - Answers are read and written only through `src/lib/clinic-audit-store.ts` (in-memory, mirrored to sessionStorage). Why: the results/scoring stage reads the same store.
+- All scoring lives in `src/lib/clinic-audit-scoring.ts`; UI calls `calculateAuditResults(answers)` and never computes scores itself. Per-answer observations and tracking labels live in `src/lib/clinic-audit-insights.ts`, keyed by question id. Why: the report stage reuses the same results object.
+- Each question's `section` field (not its position) decides which score it counts towards.

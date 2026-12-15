@@ -46,6 +46,10 @@
   --color-cta-foreground: var(--cta-foreground);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
+  --color-score-strong: var(--score-strong);
+  --color-score-good: var(--score-good);
+  --color-score-fair: var(--score-fair);
+  --color-score-review: var(--score-review);
 }
 
 :root {
@@ -76,6 +80,10 @@
   --cta-foreground: oklch(0.9594 0.0191 140.5);
   --surface: oklch(1 0 0);
   --surface-subtle: oklch(0.9753 0.0058 153.78);
+  --score-strong: oklch(0.62 0.14 152);
+  --score-good: oklch(0.58 0.09 192);
+  --score-fair: oklch(0.75 0.14 75);
+  --score-review: oklch(0.6 0.12 25);
 }
 
 @layer base {

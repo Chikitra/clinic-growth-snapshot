@@ -11,8 +11,12 @@ export interface AuditOption {
   text: string;
 }
 
+/** Which of the two independent scores a question counts towards. */
+export type AuditSection = "operational" | "digital";
+
 export interface AuditQuestion {
   id: string;
+  section: AuditSection;
   topic: string;
   prompt: string;
   options: readonly AuditOption[];
@@ -22,6 +26,7 @@ export interface AuditQuestion {
 export type AuditAnswers = Readonly<Record<string, OptionId>>;
 
 function question(
+  section: AuditSection,
   id: string,
   topic: string,
   prompt: string,
@@ -29,6 +34,7 @@ function question(
 ): AuditQuestion {
   return {
     id,
+    section,
     topic,
     prompt,
     options: OPTION_IDS.map((optionId, index) => ({ id: optionId, text: texts[index] ?? "" })),
@@ -37,6 +43,7 @@ function question(
 
 export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
   question(
+    "operational",
     "appointment-no-shows",
     "Appointment no-shows",
     "When a patient books an appointment but does not turn up, what usually happens?",
@@ -48,6 +55,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "operational",
     "patient-follow-ups",
     "Patient follow-ups",
     "When a doctor recommends a follow-up visit, how does the clinic ensure the patient returns?",
@@ -59,6 +67,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "operational",
     "unconverted-enquiries",
     "Unconverted enquiries",
     "Someone enquires about an appointment or treatment but doesn't book immediately. What happens next?",
@@ -70,6 +79,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "operational",
     "patient-information",
     "Patient information",
     "When an existing patient visits again, how easily can your staff access their previous visit information?",
@@ -81,6 +91,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "operational",
     "reception-workload",
     "Reception workload",
     "How much of your reception team's working day goes into appointment calls, reminders and repetitive patient coordination?",
@@ -92,6 +103,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "operational",
     "appointment-utilisation",
     "Appointment utilisation",
     "How does your clinic manage appointment availability, cancellations and vacant slots?",
@@ -103,6 +115,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "digital",
     "google-visibility",
     "Google visibility",
     "Imagine someone searches Google for your clinic's speciality in your local area. How likely are they to find useful, up-to-date information about your clinic?",
@@ -114,6 +127,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "digital",
     "whatsapp-phone-enquiries",
     "WhatsApp and phone enquiries",
     "When a patient contacts your clinic through WhatsApp or phone during busy hours, what usually happens?",
@@ -125,6 +139,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "digital",
     "online-reviews",
     "Online reviews",
     "How does your clinic encourage satisfied patients to share their experience online?",
@@ -136,6 +151,7 @@ export const AUDIT_QUESTIONS: readonly AuditQuestion[] = [
     ],
   ),
   question(
+    "digital",
     "digital-patient-acquisition",
     "Digital patient acquisition",
     "How does your clinic currently attract patients beyond existing referrals and walk-ins?",
