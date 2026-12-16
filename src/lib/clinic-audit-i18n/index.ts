@@ -4,7 +4,12 @@ import { en } from "./en";
 import { hi } from "./hi";
 import { LANGUAGE_CODES, type AuditTranslation, type LanguageCode } from "./types";
 
-export { LANGUAGE_CODES, type AuditTranslation, type LanguageCode, type QuestionText } from "./types";
+export {
+  LANGUAGE_CODES,
+  type AuditTranslation,
+  type LanguageCode,
+  type QuestionText,
+} from "./types";
 
 /**
  * The single translation dictionary for the clinic audit. Every visitor-facing
@@ -15,12 +20,13 @@ export const TRANSLATIONS: Readonly<Record<LanguageCode, AuditTranslation>> = { 
 export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
 /** Names shown on the language cards: own script first, English name beside it. */
-export const LANGUAGES: readonly { code: LanguageCode; nativeName: string; englishName: string }[] = [
-  { code: "en", nativeName: en.languageName, englishName: "English" },
-  { code: "hi", nativeName: hi.languageName, englishName: "Hindi" },
-  { code: "bn", nativeName: bn.languageName, englishName: "Bengali" },
-  { code: "as", nativeName: as.languageName, englishName: "Assamese" },
-];
+export const LANGUAGES: readonly { code: LanguageCode; nativeName: string; englishName: string }[] =
+  [
+    { code: "en", nativeName: en.languageName, englishName: "English" },
+    { code: "hi", nativeName: hi.languageName, englishName: "Hindi" },
+    { code: "bn", nativeName: bn.languageName, englishName: "Bengali" },
+    { code: "as", nativeName: as.languageName, englishName: "Assamese" },
+  ];
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGE_CODES.some((code) => code === value);

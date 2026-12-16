@@ -136,7 +136,7 @@ export function ClinicAuditQuestionnaire() {
             type="button"
             onClick={() => goTo(index - 1)}
             disabled={isFirst}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 px-5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 px-4 sm:px-5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {t.ui.previous}
@@ -145,7 +145,7 @@ export function ClinicAuditQuestionnaire() {
             type="button"
             onClick={handleNext}
             disabled={!nextEnabled}
-            className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 text-sm font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
+            className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-4 text-center text-sm leading-tight sm:px-6 font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
           >
             {isLast ? t.ui.completeAudit : t.ui.next}
             <ArrowRight className="size-4" aria-hidden="true" />

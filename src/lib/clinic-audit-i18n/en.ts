@@ -10,24 +10,24 @@ export const en: AuditTranslation = {
       "Select the language in which you would like to complete your free clinic audit.",
     continue: "Continue",
     selectLanguageHint: "Please select a language to continue.",
-    questionOf: "QUESTION {current} OF {total}",
+    questionOf: "You're on question {current} of {total}",
     progressNote: "You're making progress – this takes approximately 2 minutes.",
     progressLabel: "Audit progress",
-    selectAnswerHint: "Please select an answer to continue.",
+    selectAnswerHint: "Choose the option that best describes your clinic.",
     previous: "Previous",
     next: "Next",
-    completeAudit: "Complete Audit",
+    completeAudit: "See My Clinic Results",
     loading: "Loading your audit…",
   },
   questions: {
     "appointment-no-shows": {
       topic: "Appointment no-shows",
-      prompt: "When a patient books an appointment but does not turn up, what usually happens?",
+      prompt: "A patient books an appointment but doesn't show up. What usually happens next?",
       options: {
-        A: "Our staff contact the patient, understand the reason and try to reschedule.",
-        B: "We sometimes contact them, but there is no consistent follow-up process.",
-        C: "We generally wait for the patient to contact us again.",
-        D: "We don't have a clear record of how many booked patients fail to return.",
+        A: "We call or message the patient, find out why and offer a new slot.",
+        B: "We follow up when staff get time, so some patients slip through.",
+        C: "We wait for the patient to get back in touch with us.",
+        D: "We don't really know how many booked patients never come back.",
       },
       gapLabel: "Appointment no-show tracking",
       insights: {
@@ -40,12 +40,12 @@ export const en: AuditTranslation = {
     "patient-follow-ups": {
       topic: "Patient follow-ups",
       prompt:
-        "When a doctor recommends a follow-up visit, how does the clinic ensure the patient returns?",
+        "The doctor asks a patient to come back for a follow-up. How do you make sure it happens?",
       options: {
-        A: "We record the recommended date and remind patients when their follow-up is due.",
-        B: "The date is mentioned on the prescription, but reminders depend on the patient.",
-        C: "We rely almost entirely on patients remembering to come back.",
-        D: "We cannot easily identify which patients have missed their recommended follow-ups.",
+        A: "We note the date and remind the patient when the visit is due.",
+        B: "The date is on the prescription. After that, it's up to the patient.",
+        C: "We count on patients remembering to come back on their own.",
+        D: "We can't easily tell which patients have missed their follow-up.",
       },
       gapLabel: "Patient follow-up visibility",
       insights: {
@@ -58,12 +58,12 @@ export const en: AuditTranslation = {
     "unconverted-enquiries": {
       topic: "Unconverted enquiries",
       prompt:
-        "Someone enquires about an appointment or treatment but doesn't book immediately. What happens next?",
+        "Someone asks about an appointment or treatment but doesn't book right away. What happens next?",
       options: {
-        A: "We record the enquiry and follow up if the person doesn't confirm.",
-        B: "We respond to the initial enquiry, but follow-up depends on staff availability.",
-        C: "We generally wait for the person to contact us again.",
-        D: "We don't maintain a record of enquiries that never become appointments.",
+        A: "We note the enquiry and check back if they don't confirm.",
+        B: "We answer the first enquiry. Checking back depends on how busy the staff are.",
+        C: "We leave it to them to contact us again.",
+        D: "We don't keep track of enquiries that never turn into appointments.",
       },
       gapLabel: "Unconverted enquiry tracking",
       insights: {
@@ -76,12 +76,12 @@ export const en: AuditTranslation = {
     "patient-information": {
       topic: "Patient information",
       prompt:
-        "When an existing patient visits again, how easily can your staff access their previous visit information?",
+        "A returning patient walks in. How quickly can your staff pull up their earlier visit details?",
       options: {
-        A: "Patient history and relevant information are readily available in one organised system.",
-        B: "Some information is digital, but staff still need to check registers or files.",
-        C: "Staff often search through registers, paper files or old WhatsApp conversations.",
-        D: "Retrieving previous patient information is frequently difficult or inconsistent.",
+        A: "Straight away. The patient's history is all in one organised system.",
+        B: "Some of it is on the computer, but staff still check registers or files.",
+        C: "Staff usually dig through registers, paper files or old WhatsApp chats.",
+        D: "It's hit or miss. Earlier details are often hard to find.",
       },
       gapLabel: "Patient information accessibility",
       insights: {
@@ -94,12 +94,12 @@ export const en: AuditTranslation = {
     "reception-workload": {
       topic: "Reception workload",
       prompt:
-        "How much of your reception team's working day goes into appointment calls, reminders and repetitive patient coordination?",
+        "How much of your reception team's day goes into appointment calls, reminders and repeat coordination with patients?",
       options: {
-        A: "Routine communication is organised or automated, leaving staff time for other responsibilities.",
-        B: "Staff handle these tasks manually, but the workload is manageable.",
-        C: "A significant part of the day goes into calls, messages and repeated coordination.",
-        D: "We haven't assessed how much staff time these activities consume.",
+        A: "Very little. Routine messages are organised or automated, so staff have time for other work.",
+        B: "Staff do it all by hand, but they manage.",
+        C: "A big part of the day goes into calls, messages and chasing the same things.",
+        D: "We've never really looked at how much time this takes.",
       },
       gapLabel: "Reception workload assessment",
       insights: {
@@ -111,12 +111,13 @@ export const en: AuditTranslation = {
     },
     "appointment-utilisation": {
       topic: "Appointment utilisation",
-      prompt: "How does your clinic manage appointment availability, cancellations and vacant slots?",
+      prompt:
+        "A patient cancels, or a slot stays empty. How does your clinic handle its appointment schedule?",
       options: {
-        A: "We maintain an organised appointment schedule and try to fill cancelled or vacant slots.",
-        B: "We maintain a schedule, but vacant slots are not always actively recovered.",
-        C: "Most scheduling is handled through calls, messages or registers, with limited tracking.",
-        D: "We don't have a clear picture of appointment utilisation or missed booking opportunities.",
+        A: "We keep an organised schedule and try to fill cancelled or empty slots.",
+        B: "We keep a schedule, but we don't always try to fill empty slots.",
+        C: "Bookings mostly run on calls, messages or a register, with little tracking.",
+        D: "We don't have a clear picture of how full our slots are or what bookings we miss.",
       },
       gapLabel: "Appointment utilisation tracking",
       insights: {
@@ -129,12 +130,12 @@ export const en: AuditTranslation = {
     "google-visibility": {
       topic: "Google visibility",
       prompt:
-        "Imagine someone searches Google for your clinic's speciality in your local area. How likely are they to find useful, up-to-date information about your clinic?",
+        "Someone nearby searches Google for your speciality. Will they find clear, up-to-date information about your clinic?",
       options: {
-        A: "Our Google profile is maintained with accurate services, timings, contact details and recent patient reviews.",
-        B: "Our clinic is listed, but the information or reviews are not regularly updated.",
-        C: "Our online listing has limited information, making it harder for new patients to assess the clinic.",
-        D: "We haven't recently checked what a potential patient sees when searching for us.",
+        A: "Yes. Our Google profile has the right services, timings, contact details and recent reviews.",
+        B: "We're listed, but the details or reviews aren't updated regularly.",
+        C: "Our listing says very little, so new patients can't judge much about the clinic.",
+        D: "We haven't checked lately what a new patient sees when they search for us.",
       },
       gapLabel: "Google visibility assessment",
       insights: {
@@ -147,12 +148,12 @@ export const en: AuditTranslation = {
     "whatsapp-phone-enquiries": {
       topic: "WhatsApp and phone enquiries",
       prompt:
-        "When a patient contacts your clinic through WhatsApp or phone during busy hours, what usually happens?",
+        "It's a busy hour and a patient calls or sends a WhatsApp message. What usually happens?",
       options: {
-        A: "Enquiries are handled through an organised process, with timely responses and appointment confirmation.",
-        B: "Staff respond when available, but delays can happen during busy periods.",
-        C: "Calls or messages are sometimes missed, forgotten or answered much later.",
-        D: "We don't have a reliable way to identify missed calls or unanswered enquiries.",
+        A: "We have a set way of handling it: a timely reply and a confirmed appointment.",
+        B: "Staff reply when they're free, so busy hours can mean delays.",
+        C: "Some calls or messages get missed, forgotten or answered much later.",
+        D: "We have no reliable way of knowing which calls or messages went unanswered.",
       },
       gapLabel: "Missed enquiry tracking",
       insights: {
@@ -164,12 +165,13 @@ export const en: AuditTranslation = {
     },
     "online-reviews": {
       topic: "Online reviews",
-      prompt: "How does your clinic encourage satisfied patients to share their experience online?",
+      prompt:
+        "A patient leaves happy with their visit. How does your clinic encourage them to share that online?",
       options: {
-        A: "We have a consistent process for inviting voluntary patient feedback and reviews.",
-        B: "Staff occasionally request reviews, but there is no regular process.",
-        C: "We depend on patients to leave reviews on their own.",
-        D: "We rarely monitor or manage our online reviews.",
+        A: "We regularly invite patients to leave feedback or a review, if they wish.",
+        B: "Staff ask now and then, but there's no fixed routine.",
+        C: "We leave it to patients to post a review on their own.",
+        D: "We hardly ever look at our online reviews or respond to them.",
       },
       gapLabel: "Online review monitoring",
       insights: {
@@ -181,12 +183,13 @@ export const en: AuditTranslation = {
     },
     "digital-patient-acquisition": {
       topic: "Digital patient acquisition",
-      prompt: "How does your clinic currently attract patients beyond existing referrals and walk-ins?",
+      prompt:
+        "Apart from referrals and walk-ins, what does your clinic do to bring in new patients?",
       options: {
-        A: "We have a planned approach to online visibility and digital promotion, and review how it performs.",
-        B: "We occasionally post on social media or promote the clinic, but without a consistent plan.",
-        C: "Most new patients come through word-of-mouth, with little active digital promotion.",
-        D: "We haven't identified which online channels could help bring new patients to the clinic.",
+        A: "We follow a plan for online visibility and promotion, and check what's working.",
+        B: "We post on social media or promote the clinic now and then, without a fixed plan.",
+        C: "New patients mostly come by word of mouth. We do little online.",
+        D: "We haven't worked out which online channels could bring us new patients.",
       },
       gapLabel: "Digital acquisition channel assessment",
       insights: {
