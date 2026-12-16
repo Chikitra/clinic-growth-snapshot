@@ -4,15 +4,18 @@ import {
   OPTION_IDS,
   type AuditAnswers,
   type AuditQuestion,
+  type AuditQuestionId,
   type AuditSection,
   type OptionId,
 } from "./clinic-audit";
-import { QUESTION_INSIGHTS } from "./clinic-audit-insights";
+import { getTranslation, type LanguageCode } from "./clinic-audit-i18n";
 
 /**
  * Clinic audit scoring engine. Two independent, indicative self-assessment
  * scores are calculated from the answers; they are never combined.
  * D is not scored: it is a visibility gap and is left out of the denominator.
+ * Results are language-neutral (ids, numbers, bands); their wording is looked
+ * up in the translation dictionary, so every language gets the same scores.
  */
 export const OPTION_POINTS: Readonly<Record<OptionId, number | null>> = {
   A: 3,
@@ -22,50 +25,9 @@ export const OPTION_POINTS: Readonly<Record<OptionId, number | null>> = {
 };
 export const MAX_POINTS_PER_QUESTION = 3;
 
-export const SECTION_TITLES: Readonly<Record<AuditSection, string>> = {
-  operational: "Patient Management & Operational Efficiency",
-  digital: "Digital Presence & Growth Readiness",
-};
-
 export type ScoreBand = "strong" | "good" | "fair" | "review";
 /** none: nothing scorable; limited: fewer than half of the section's questions scored. */
 export type AssessmentCoverage = "full" | "partial" | "limited" | "none";
-
-export const INSUFFICIENT_COVERAGE_LABEL = "Insufficient assessment coverage";
-
-const INTERPRETATIONS: Readonly<Record<AuditSection, Readonly<Record<ScoreBand, string>>>> = {
-  operational: {
-    strong: "Strongly established processes",
-    good: "Generally organised, with opportunities to improve",
-    fair: "Several processes may benefit from improvement",
-    review: "Significant opportunities to review and strengthen processes",
-  },
-  digital: {
-    strong: "Strongly established digital presence",
-    good: "Generally well organised online, with opportunities to improve",
-    fair: "Several opportunities to strengthen your digital presence",
-    review: "Significant opportunities to review and strengthen your digital presence",
-  },
-};
-
-const DESCRIPTIONS: Readonly<Record<AuditSection, Readonly<Record<ScoreBand, string>>>> = {
-  operational: {
-    strong:
-      "Your answers suggest consistent processes for appointments, follow-ups and patient coordination.",
-    good: "Your answers suggest sound day-to-day processes, with a few areas worth reviewing.",
-    fair: "Your answers point to several patient management processes that could benefit from better systems.",
-    review:
-      "Your answers point to a number of patient management processes worth reviewing and strengthening.",
-  },
-  digital: {
-    strong:
-      "Your answers suggest your clinic is easy to find online and engages consistently with patients.",
-    good: "Your answers suggest a reasonable online presence, with a few areas worth reviewing.",
-    fair: "Your answers point to several opportunities to strengthen how patients find and reach your clinic.",
-    review:
-      "Your answers point to a number of opportunities to strengthen patient engagement and online visibility.",
-  },
-};
 
 export function getScoreBand(percentage: number): ScoreBand {
   const rounded = Math.round(percentage);
@@ -75,20 +37,24 @@ export function getScoreBand(percentage: number): ScoreBand {
   return "review";
 }
 
-/** Interpretation label for a percentage; null means nothing could be scored. */
+/**
+ * Interpretation label for a percentage in the given language; null means
+ * nothing could be scored. The band is the same in every language.
+ */
 export function getScoreInterpretation(
   percentage: number | null,
   section: AuditSection = "operational",
+  language: LanguageCode = "en",
 ): string {
-  if (percentage === null || !Number.isFinite(percentage)) return INSUFFICIENT_COVERAGE_LABEL;
-  return INTERPRETATIONS[section][getScoreBand(percentage)];
+  const { results } = getTranslation(language);
+  if (percentage === null || !Number.isFinite(percentage)) return results.insufficientCoverage;
+  return results.interpretations[section][getScoreBand(percentage)];
 }
 
 export type AnswerCounts = Readonly<Record<OptionId, number>>;
 
 export interface SectionScore {
   section: AuditSection;
-  title: string;
   /** Whole-number percentage for display, or null when nothing is scorable. */
   score: number | null;
   /** Percentage to two decimals, or null when nothing is scorable. */
@@ -104,26 +70,21 @@ export interface SectionScore {
   answerCounts: AnswerCounts;
   coverage: AssessmentCoverage;
   band: ScoreBand | null;
-  interpretation: string;
-  description: string;
 }
 
+/** Wording for a gap or an insight comes from the translation of its questionId. */
 export interface VisibilityGap {
-  questionId: string;
+  questionId: AuditQuestionId;
   questionNumber: number;
   section: AuditSection;
-  topic: string;
-  label: string;
 }
 
 export interface AnswerInsight {
-  questionId: string;
+  questionId: AuditQuestionId;
   questionNumber: number;
   section: AuditSection;
-  topic: string;
   optionId: OptionId;
   isVisibilityGap: boolean;
-  text: string;
 }
 
 export interface AuditResults {
@@ -177,7 +138,6 @@ export function calculateSectionScore(
 
   return {
     section,
-    title: SECTION_TITLES[section],
     score: percentage === null ? null : Math.round(percentage),
     percentage,
     pointsObtained,
@@ -189,11 +149,6 @@ export function calculateSectionScore(
     answerCounts,
     coverage,
     band,
-    interpretation: getScoreInterpretation(percentage, section),
-    description:
-      band === null
-        ? "None of your answers in this area could be scored, so no percentage is shown."
-        : DESCRIPTIONS[section][band],
   };
 }
 
@@ -218,8 +173,6 @@ export function calculateVisibilityGaps(
       questionId: item.id,
       questionNumber: index + 1,
       section: item.section,
-      topic: item.topic,
-      label: QUESTION_INSIGHTS[item.id]?.gapLabel ?? item.topic,
     });
   });
   return gaps;
@@ -233,16 +186,12 @@ export function generateAnswerInsights(
   questions.forEach((item, index) => {
     const optionId = answers[item.id];
     if (optionId === undefined) return;
-    const text = QUESTION_INSIGHTS[item.id]?.insights[optionId];
-    if (!text) return;
     insights.push({
       questionId: item.id,
       questionNumber: index + 1,
       section: item.section,
-      topic: item.topic,
       optionId,
       isVisibilityGap: OPTION_POINTS[optionId] === null,
-      text,
     });
   });
   return insights;
