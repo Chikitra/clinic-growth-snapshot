@@ -30,7 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Clinic audit questionnaire
-- Questions and options live only in `src/lib/clinic-audit.ts` (`AUDIT_QUESTIONS`); one generic screen renders them. Why: the questionnaire must stay editable without touching UI.
-- Answers are read and written only through `src/lib/clinic-audit-store.ts` (in-memory, mirrored to sessionStorage). Why: the results/scoring stage reads the same store.
-- All scoring lives in `src/lib/clinic-audit-scoring.ts`; UI calls `calculateAuditResults(answers)` and never computes scores itself. Per-answer observations and tracking labels live in `src/lib/clinic-audit-insights.ts`, keyed by question id. Why: the report stage reuses the same results object.
+- `src/lib/clinic-audit.ts` (`AUDIT_QUESTIONS`) holds only the language-neutral structure: question ids, order and `section`. One generic screen renders them. Why: the questionnaire must stay editable without touching UI.
+- Every visitor-facing word of the audit (questions, options, UI labels, results text, per-answer observations, tracking labels) lives only in the translation dictionary `src/lib/clinic-audit-i18n/` (one file per language, typed by `AuditTranslation`); components read it through `useAuditTranslation()` and never hold language-specific text. Why: all languages must stay complete and in step; a missing key fails the typecheck. The landing page is outside this and stays English.
+- Answers are stored as option ids (A–D), never as text, and the chosen language is stored beside them; both are read and written only through `src/lib/clinic-audit-store.ts` (in-memory, mirrored to sessionStorage). Why: scores must be identical in every language and the results/report stages read the same store.
+- All scoring lives in `src/lib/clinic-audit-scoring.ts`; UI calls `calculateAuditResults(answers)` and never computes scores itself. Results are language-neutral (ids, numbers, bands); wording is looked up by question id, section and band. Why: the report stage reuses the same results object in any language.
 - Each question's `section` field (not its position) decides which score it counts towards.
+- Indic-script typography (font, no letter-spacing, taller headings) is set by the unlayered `[lang=...]` rules at the end of `src/styles.css`, driven by the `lang` attribute `ClinicAuditShell` sets. Why: utilities like `tracking-*` break Devanagari/Bengali text.

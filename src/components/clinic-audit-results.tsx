@@ -4,12 +4,13 @@ import { ArrowRight, ClipboardList, Eye } from "lucide-react";
 import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import {
   calculateAuditResults,
-  SECTION_TITLES,
+  getScoreInterpretation,
   type AnswerInsight,
   type ScoreBand,
   type SectionScore,
 } from "@/lib/clinic-audit-scoring";
-import { useAuditAnswers } from "@/lib/clinic-audit-store";
+import { fill, type AuditTranslation, type LanguageCode } from "@/lib/clinic-audit-i18n";
+import { useAuditAnswers, useAuditTranslation } from "@/lib/clinic-audit-store";
 import type { AuditSection } from "@/lib/clinic-audit";
 
 const BAND_TEXT: Readonly<Record<ScoreBand, string>> = {
@@ -27,13 +28,11 @@ const BAND_BG: Readonly<Record<ScoreBand, string>> = {
 
 const SECTIONS: readonly AuditSection[] = ["operational", "digital"];
 
-function plural(count: number, singular: string, pluralForm = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
-}
-
 export function ClinicAuditResults() {
   const hydrated = useHydrated();
   const answers = useAuditAnswers();
+  const { t, language } = useAuditTranslation();
+  const r = t.results;
   const results = useMemo(() => calculateAuditResults(answers), [answers]);
 
   if (!hydrated || !results.isComplete) {
@@ -47,16 +46,16 @@ export function ClinicAuditResults() {
                   <ClipboardList className="size-7" strokeWidth={1.8} aria-hidden="true" />
                 </span>
                 <h1 className="text-balance mt-6 font-display text-3xl font-bold tracking-[-0.03em] text-foreground">
-                  Your audit isn't finished yet
+                  {r.notFinishedTitle}
                 </h1>
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                  Answer all ten questions to see your clinic audit results.
+                  {r.notFinishedText}
                 </p>
                 <Link
                   to="/clinic-audit"
                   className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-sm font-semibold text-cta-foreground shadow-cta transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  Go to the questionnaire
+                  {r.goToQuestionnaire}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </>
@@ -72,24 +71,22 @@ export function ClinicAuditResults() {
       <div className="relative mx-auto w-full max-w-4xl flex-1 px-5 pb-14 pt-8 sm:px-6 sm:pt-12">
         <header className="audit-copy-enter max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.16em] text-brand-bright">
-            AUDIT COMPLETE
+            {r.auditComplete}
           </p>
           <h1 className="text-balance mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-primary-foreground sm:text-4xl">
-            Your Chikitra Clinic Audit Results
+            {r.title}
           </h1>
           <p className="mt-4 text-[0.9375rem] leading-7 text-primary-foreground/80 sm:text-base">
-            Your responses have been analysed. Here's an overview of your clinic's patient
-            management processes and digital growth readiness.
+            {r.intro}
           </p>
         </header>
 
         <div className="audit-card-enter mt-8 grid gap-5 md:grid-cols-2">
-          <ScoreCard score={results.operational} />
-          <ScoreCard score={results.digital} />
+          <ScoreCard score={results.operational} t={t} language={language} />
+          <ScoreCard score={results.digital} t={t} language={language} />
         </div>
         <p className="mt-4 text-xs leading-5 text-primary-foreground/65">
-          These are indicative self-assessment scores based only on your answers. They are not
-          industry benchmarks, and the two scores are assessed separately.
+          {r.disclaimer}
         </p>
 
         {results.visibilityGaps.length > 0 ? (
@@ -105,13 +102,11 @@ export function ClinicAuditResults() {
                 id="tracking-heading"
                 className="min-w-0 font-display text-xl font-bold tracking-[-0.015em] text-foreground sm:text-2xl"
               >
-                Areas Where Better Tracking Could Help
+                {r.trackingTitle}
               </h2>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-[0.9375rem]">
-              Some areas of your clinic's operations or digital presence may not currently be
-              measured consistently. Better visibility can help you identify where improvements
-              may be useful.
+              {r.trackingText}
             </p>
             <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
               {results.visibilityGaps.map((gap) => (
@@ -120,12 +115,12 @@ export function ClinicAuditResults() {
                   className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-border bg-surface-subtle px-4 py-3 text-sm font-semibold text-foreground"
                 >
                   <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-brand-muted" />
-                  <span className="min-w-0">{gap.label}</span>
+                  <span className="min-w-0">{t.questions[gap.questionId].gapLabel}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              These areas were not scored and have not lowered either result.
+              {r.trackingNote}
             </p>
           </section>
         ) : null}
@@ -138,21 +133,21 @@ export function ClinicAuditResults() {
             id="insights-heading"
             className="font-display text-xl font-bold tracking-[-0.015em] text-foreground sm:text-2xl"
           >
-            What Your Answers Reveal
+            {r.insightsTitle}
           </h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Observations based on the answer you chose for each question.
+            {r.insightsIntro}
           </p>
           {SECTIONS.map((section) => (
             <div key={section} className="mt-7">
               <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-foreground">
-                {SECTION_TITLES[section]}
+                {r.sections[section]}
               </h3>
               <ul className="mt-3 grid gap-3">
                 {results.insights
                   .filter((insight) => insight.section === section)
                   .map((insight) => (
-                    <InsightItem key={insight.questionId} insight={insight} />
+                    <InsightItem key={insight.questionId} insight={insight} t={t} />
                   ))}
               </ul>
             </div>
@@ -164,13 +159,13 @@ export function ClinicAuditResults() {
             to="/clinic-audit"
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-brand-muted/60 px-5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Review my answers
+            {r.reviewAnswers}
           </Link>
           <Link
             to="/clinic-audit/report"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 text-sm font-semibold text-cta-foreground shadow-cta transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Continue to Your Audit Report
+            {r.continueToReport}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -182,7 +177,16 @@ export function ClinicAuditResults() {
 const RING_RADIUS = 52;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-function ScoreCard({ score }: { score: SectionScore }) {
+function ScoreCard({
+  score,
+  t,
+  language,
+}: {
+  score: SectionScore;
+  t: AuditTranslation;
+  language: LanguageCode;
+}) {
+  const r = t.results;
   const headingId = `score-${score.section}`;
   const hasScore = score.score !== null && score.band !== null;
   const filled = hasScore ? (RING_LENGTH * (score.score ?? 0)) / 100 : 0;
@@ -197,7 +201,7 @@ function ScoreCard({ score }: { score: SectionScore }) {
         id={headingId}
         className="text-balance font-display text-lg font-bold leading-snug tracking-[-0.01em] text-foreground md:min-h-14"
       >
-        {score.title}
+        {r.sections[score.section]}
       </h2>
 
       <div className="relative mx-auto mt-5 size-36">
@@ -234,7 +238,7 @@ function ScoreCard({ score }: { score: SectionScore }) {
             </p>
           ) : (
             <p className="px-6 text-xs font-semibold leading-4 text-muted-foreground">
-              No score shown
+              {r.noScoreShown}
             </p>
           )}
         </div>
@@ -245,21 +249,22 @@ function ScoreCard({ score }: { score: SectionScore }) {
           aria-hidden="true"
           className={`mr-2 inline-block size-2.5 rounded-full align-baseline ${score.band ? BAND_BG[score.band] : "bg-muted-foreground/50"}`}
         />
-        <span data-testid={`score-label-${score.section}`}>{score.interpretation}</span>
+        <span data-testid={`score-label-${score.section}`}>{getScoreInterpretation(score.percentage, score.section, language)}</span>
       </p>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">{score.description}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{score.band ? r.descriptions[score.section][score.band] : r.noScoreDescription}</p>
 
       {score.coverage === "limited" ? (
         <p className="mt-4 rounded-2xl bg-accent px-4 py-3 text-left text-xs leading-5 text-accent-foreground">
-          <span className="font-semibold">Preliminary result – limited assessment coverage.</span>{" "}
-          This score is based on only {score.questionsAssessed} of {score.questionsInSection}{" "}
-          questions, so treat it as an early indication.
+          <span className="font-semibold">{r.preliminaryTitle}</span>{" "}
+          {fill(r.preliminaryText, {
+            assessed: score.questionsAssessed,
+            total: score.questionsInSection,
+          })}
         </p>
       ) : null}
       {score.coverage === "none" ? (
         <p className="mt-4 rounded-2xl bg-accent px-4 py-3 text-left text-xs leading-5 text-accent-foreground">
-          Your answers indicate these areas are not currently tracked, which says nothing about
-          how well they are working. The tracking areas below are a good place to start.
+          {r.noCoverageNote}
         </p>
       ) : null}
 
@@ -268,16 +273,25 @@ function ScoreCard({ score }: { score: SectionScore }) {
           data-testid={`score-stats-${score.section}`}
           className="border-t border-border pt-4 text-xs font-medium leading-5 text-muted-foreground"
         >
-          {hasScore ? `${score.pointsObtained} / ${score.maximumPoints} points · ` : ""}
-          {score.questionsAssessed} of {plural(score.questionsInSection, "question")} assessed ·{" "}
-          {plural(score.visibilityGaps, "visibility gap")}
+          {hasScore
+            ? `${fill(r.statsPoints, { obtained: score.pointsObtained, max: score.maximumPoints })} · `
+            : ""}
+          {fill(r.statsAssessed, {
+            assessed: score.questionsAssessed,
+            total: score.questionsInSection,
+          })}{" "}
+          ·{" "}
+          {fill(score.visibilityGaps === 1 ? r.statsGapsOne : r.statsGapsOther, {
+            count: score.visibilityGaps,
+          })}
         </p>
       </div>
     </section>
   );
 }
 
-function InsightItem({ insight }: { insight: AnswerInsight }) {
+function InsightItem({ insight, t }: { insight: AnswerInsight; t: AuditTranslation }) {
+  const text = t.questions[insight.questionId];
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 rounded-2xl border border-border bg-surface-subtle px-4 py-3.5">
       <span
@@ -288,15 +302,15 @@ function InsightItem({ insight }: { insight: AnswerInsight }) {
       </span>
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">
-          {insight.topic}
-          <span className="sr-only"> – you answered {insight.optionId}</span>
+          {text.topic}
+          <span className="sr-only"> – {fill(t.results.youAnswered, { option: insight.optionId })}</span>
           {insight.isVisibilityGap ? (
             <span className="ml-2 inline-block rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] font-semibold text-accent-foreground">
-              Not scored
+              {t.results.notScored}
             </span>
           ) : null}
         </p>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">{insight.text}</p>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">{text.insights[insight.optionId]}</p>
       </div>
     </li>
   );

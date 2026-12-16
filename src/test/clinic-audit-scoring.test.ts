@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AUDIT_QUESTIONS, OPTION_IDS, type OptionId } from "@/lib/clinic-audit";
-import { QUESTION_INSIGHTS } from "@/lib/clinic-audit-insights";
+import { getTranslation } from "@/lib/clinic-audit-i18n";
 import {
   calculateAuditResults,
   calculateDigitalScore,
@@ -46,7 +46,9 @@ describe("clinic audit scoring", () => {
       expect(score.score).toBeNull();
       expect(score.percentage).toBeNull();
       expect(score.coverage).toBe("none");
-      expect(score.interpretation).toBe("Insufficient assessment coverage");
+      expect(getScoreInterpretation(score.percentage, score.section)).toBe(
+        "Insufficient assessment coverage",
+      );
       expect(score.maximumPoints).toBe(0);
     }
     expect(results.operational.visibilityGaps).toBe(6);
@@ -64,8 +66,11 @@ describe("clinic audit scoring", () => {
       questionsAssessed: 5,
       visibilityGaps: 1,
       answerCounts: { A: 2, B: 2, C: 1, D: 1 },
-      interpretation: "Generally organised, with opportunities to improve",
+      band: "good",
     });
+    expect(getScoreInterpretation(score.percentage)).toBe(
+      "Generally organised, with opportunities to improve",
+    );
   });
 
   it("recalculates when an earlier answer is changed", () => {
@@ -121,23 +126,17 @@ describe("clinic audit scoring", () => {
 
   it("lists a tracking area for every D answer and only for D answers", () => {
     const gaps = calculateVisibilityGaps(answers("DABCABADAA"));
-    expect(gaps.map((gap) => gap.label)).toEqual([
+    const { questions } = getTranslation("en");
+    expect(gaps.map((gap) => questions[gap.questionId].gapLabel)).toEqual([
       "Appointment no-show tracking",
       "Missed enquiry tracking",
     ]);
   });
 
-  it("has an observation for every option of every question and returns the one selected", () => {
-    for (const item of AUDIT_QUESTIONS) {
-      const content = QUESTION_INSIGHTS[item.id];
-      expect(content?.gapLabel.length).toBeGreaterThan(0);
-      for (const optionId of OPTION_IDS) {
-        expect(content?.insights[optionId].length).toBeGreaterThan(40);
-      }
-    }
+  it("returns the observation for the answer that was selected", () => {
     const insights = generateAnswerInsights(answers("ACCBCDCBAD"));
     expect(insights).toHaveLength(10);
-    expect(insights[1]?.text).toBe(QUESTION_INSIGHTS["patient-follow-ups"]?.insights.C);
+    expect(insights[1]).toMatchObject({ questionId: "patient-follow-ups", optionId: "C" });
     expect(insights[5]?.isVisibilityGap).toBe(true);
     expect(insights[0]?.isVisibilityGap).toBe(false);
   });

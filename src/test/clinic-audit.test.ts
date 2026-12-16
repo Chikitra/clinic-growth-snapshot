@@ -15,12 +15,8 @@ function answersFor(count: number): Record<string, OptionId> {
 }
 
 describe("clinic audit questionnaire", () => {
-  it("has ten questions, each with options A to D", () => {
+  it("has ten questions with stable, unique ids", () => {
     expect(AUDIT_QUESTIONS).toHaveLength(10);
-    for (const item of AUDIT_QUESTIONS) {
-      expect(item.options.map((option) => option.id)).toEqual(["A", "B", "C", "D"]);
-      expect(item.options.every((option) => option.text.length > 0)).toBe(true);
-    }
     expect(new Set(AUDIT_QUESTIONS.map((item) => item.id)).size).toBe(10);
   });
 

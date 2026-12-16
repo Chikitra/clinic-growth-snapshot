@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, FileText } from "lucide-react";
 import { ClinicAuditShell } from "@/components/clinic-audit-shell";
+import { useAuditTranslation } from "@/lib/clinic-audit-store";
 
 export const Route = createFileRoute("/clinic-audit/report")({
   head: () => ({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/clinic-audit/report")({
 });
 
 function ClinicAuditReportPlaceholder() {
+  const { t } = useAuditTranslation();
   return (
     <ClinicAuditShell ready>
       <div className="relative mx-auto flex w-full max-w-lg flex-1 items-center px-5 py-10 sm:px-6">
@@ -26,18 +28,17 @@ function ClinicAuditReportPlaceholder() {
             <FileText className="size-7" strokeWidth={1.8} aria-hidden="true" />
           </span>
           <h1 className="text-balance mt-6 font-display text-3xl font-bold tracking-[-0.03em] text-foreground">
-            Your personalised audit report
+            {t.results.reportTitle}
           </h1>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            The detailed report is the next step and is coming soon. Your results are saved for
-            this visit.
+            {t.results.reportText}
           </p>
           <Link
             to="/clinic-audit/results"
             className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-sm font-semibold text-cta-foreground shadow-cta transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Back to my results
+            {t.results.backToResults}
           </Link>
         </div>
       </div>

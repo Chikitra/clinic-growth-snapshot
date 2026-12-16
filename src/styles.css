@@ -176,3 +176,29 @@
     transform: translateY(0);
   }
 }
+
+/*
+ * Hindi, Bengali and Assamese text. Unlayered so it wins over utilities:
+ * these scripts need their own font, no letter-spacing (it breaks the joined
+ * headline of the letters) and taller lines than Latin text.
+ */
+[lang="hi"],
+[lang="hi"] .font-display {
+  font-family: "Aptos", "Segoe UI", "Calibri", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+[lang="bn"],
+[lang="bn"] .font-display,
+[lang="as"],
+[lang="as"] .font-display {
+  font-family: "Aptos", "Segoe UI", "Calibri", "Noto Sans Bengali", system-ui, sans-serif;
+}
+
+:is([lang="hi"], [lang="bn"], [lang="as"]),
+:is([lang="hi"], [lang="bn"], [lang="as"]) * {
+  letter-spacing: normal;
+}
+
+:is([lang="hi"], [lang="bn"], [lang="as"]) :is(h1, h2, h3) {
+  line-height: 1.5;
+}

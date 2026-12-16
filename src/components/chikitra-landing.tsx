@@ -69,7 +69,7 @@ const assurances: Array<{ icon: LucideIcon; text: string }> = [
 function AuditButton({ closing = false }: { closing?: boolean }) {
   return (
     <Link
-      to="/clinic-audit"
+      to="/clinic-audit/language"
       className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full border border-brand-muted/60 bg-cta px-7 py-3.5 text-center font-display text-[0.95rem] font-semibold text-cta-foreground shadow-cta transition-all duration-300 hover:scale-[1.025] hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-primary sm:w-auto"
     >
       {closing ? "Start Your Free Clinic Audit" : "Start Free Audit"}

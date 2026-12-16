@@ -1,14 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useHydrated, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { ClinicAuditShell } from "@/components/clinic-audit-shell";
-import {
-  AUDIT_QUESTIONS,
-  canProceed,
-  progressPercent,
-  type AuditOption,
-} from "@/lib/clinic-audit";
-import { setAuditAnswer, useAuditAnswers } from "@/lib/clinic-audit-store";
+import { AUDIT_QUESTIONS, canProceed, OPTION_IDS, progressPercent, type OptionId } from "@/lib/clinic-audit";
+import { fill } from "@/lib/clinic-audit-i18n";
+import { setAuditAnswer, useAuditAnswers, useAuditTranslation } from "@/lib/clinic-audit-store";
 
 const TOTAL = AUDIT_QUESTIONS.length;
 
@@ -16,10 +12,28 @@ export function ClinicAuditQuestionnaire() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const answers = useAuditAnswers();
+  const { t, hasChosenLanguage } = useAuditTranslation();
   const [index, setIndex] = useState(0);
+  const needsLanguage = hydrated && !hasChosenLanguage;
+
+  // The audit always starts with the language choice.
+  useEffect(() => {
+    if (needsLanguage) void navigate({ to: "/clinic-audit/language", replace: true });
+  }, [needsLanguage, navigate]);
 
   const current = AUDIT_QUESTIONS[index];
   if (!current) return null;
+  if (needsLanguage) {
+    return (
+      <ClinicAuditShell ready={false} languageSwitch={false}>
+        <p role="status" className="relative px-5 py-16 text-center text-sm text-primary-foreground/70">
+          {t.ui.loading}
+        </p>
+      </ClinicAuditShell>
+    );
+  }
+
+  const text = t.questions[current.id];
 
   const selected = answers[current.id];
   const isFirst = index === 0;
@@ -48,7 +62,7 @@ export function ClinicAuditQuestionnaire() {
         <section aria-label="Progress">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xs font-semibold tracking-[0.16em] text-brand-bright">
-              QUESTION {index + 1} OF {TOTAL}
+              {fill(t.ui.questionOf, { current: index + 1, total: TOTAL })}
             </p>
             <p className="text-xs font-semibold tabular-nums text-primary-foreground/70">
               {percent}%
@@ -56,7 +70,7 @@ export function ClinicAuditQuestionnaire() {
           </div>
           <div
             role="progressbar"
-            aria-label="Audit progress"
+            aria-label={t.ui.progressLabel}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
@@ -68,7 +82,7 @@ export function ClinicAuditQuestionnaire() {
             />
           </div>
           <p className="mt-2.5 text-xs leading-5 text-primary-foreground/70">
-            You're making progress – this takes approximately 2 minutes.
+            {t.ui.progressNote}
           </p>
         </section>
 
@@ -84,26 +98,30 @@ export function ClinicAuditQuestionnaire() {
               {String(index + 1).padStart(2, "0")}
             </span>
             <p className="min-w-0 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              {current.topic}
+              {text.topic}
             </p>
           </div>
           <h1
             id={headingId}
             className="text-balance mt-4 font-display text-xl font-bold leading-snug tracking-[-0.015em] text-foreground sm:text-2xl"
           >
-            {current.prompt}
+            {text.prompt}
           </h1>
 
           <div role="radiogroup" aria-labelledby={headingId} className="mt-4 grid gap-2.5 sm:mt-6 sm:gap-3">
-            {current.options.map((option) => (
+            {OPTION_IDS.map((optionId) => (
               <AnswerCard
-                key={option.id}
-                option={option}
-                selected={selected === option.id}
-                onSelect={() => setAuditAnswer(current.id, option.id)}
+                key={optionId}
+                optionId={optionId}
+                text={text.options[optionId]}
+                selected={selected === optionId}
+                onSelect={() => setAuditAnswer(current.id, optionId)}
               />
             ))}
           </div>
+          {selected ? null : (
+            <p className="mt-3.5 text-xs leading-5 text-muted-foreground">{t.ui.selectAnswerHint}</p>
+          )}
         </section>
 
         <div className="flex-1" />
@@ -121,7 +139,7 @@ export function ClinicAuditQuestionnaire() {
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-muted/60 px-5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Previous
+            {t.ui.previous}
           </button>
           <button
             type="button"
@@ -129,7 +147,7 @@ export function ClinicAuditQuestionnaire() {
             disabled={!nextEnabled}
             className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 text-sm font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
           >
-            {isLast ? "Complete Audit" : "Next"}
+            {isLast ? t.ui.completeAudit : t.ui.next}
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -139,11 +157,13 @@ export function ClinicAuditQuestionnaire() {
 }
 
 function AnswerCard({
-  option,
+  optionId,
+  text,
   selected,
   onSelect,
 }: {
-  option: AuditOption;
+  optionId: OptionId;
+  text: string;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -167,11 +187,11 @@ function AnswerCard({
             : "bg-card text-accent-foreground ring-1 ring-border group-hover:ring-brand-muted"
         }`}
       >
-        {option.id}
+        {optionId}
       </span>
       <span className="min-w-0 text-[0.9375rem] leading-6 sm:text-base">
-        <span className="sr-only">{option.id}. </span>
-        {option.text}
+        <span className="sr-only">{optionId}. </span>
+        {text}
       </span>
       <Check
         aria-hidden="true"

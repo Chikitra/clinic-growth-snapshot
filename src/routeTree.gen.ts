@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClinicAuditIndexRouteImport } from './routes/clinic-audit.index'
+import { Route as ClinicAuditLanguageRouteImport } from './routes/clinic-audit.language'
 import { Route as ClinicAuditReportRouteImport } from './routes/clinic-audit.report'
 import { Route as ClinicAuditResultsRouteImport } from './routes/clinic-audit.results'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const ClinicAuditIndexRoute = ClinicAuditIndexRouteImport.update({
   id: '/clinic-audit/',
   path: '/clinic-audit/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClinicAuditLanguageRoute = ClinicAuditLanguageRouteImport.update({
+  id: '/clinic-audit/language',
+  path: '/clinic-audit/language',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClinicAuditReportRoute = ClinicAuditReportRouteImport.update({
@@ -37,12 +43,14 @@ const ClinicAuditResultsRoute = ClinicAuditResultsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
   '/clinic-audit/results': typeof ClinicAuditResultsRoute
   '/clinic-audit/': typeof ClinicAuditIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
   '/clinic-audit/results': typeof ClinicAuditResultsRoute
   '/clinic-audit': typeof ClinicAuditIndexRoute
@@ -50,6 +58,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
   '/clinic-audit/results': typeof ClinicAuditResultsRoute
   '/clinic-audit/': typeof ClinicAuditIndexRoute
@@ -57,12 +66,22 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/clinic-audit/report' | '/clinic-audit/results' | '/clinic-audit/'
+    | '/'
+    | '/clinic-audit/language'
+    | '/clinic-audit/report'
+    | '/clinic-audit/results'
+    | '/clinic-audit/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/clinic-audit/report' | '/clinic-audit/results' | '/clinic-audit'
+  to:
+    | '/'
+    | '/clinic-audit/language'
+    | '/clinic-audit/report'
+    | '/clinic-audit/results'
+    | '/clinic-audit'
   id:
     | '__root__'
     | '/'
+    | '/clinic-audit/language'
     | '/clinic-audit/report'
     | '/clinic-audit/results'
     | '/clinic-audit/'
@@ -70,6 +89,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClinicAuditLanguageRoute: typeof ClinicAuditLanguageRoute
   ClinicAuditReportRoute: typeof ClinicAuditReportRoute
   ClinicAuditResultsRoute: typeof ClinicAuditResultsRoute
   ClinicAuditIndexRoute: typeof ClinicAuditIndexRoute
@@ -91,6 +111,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicAuditIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinic-audit/language': {
+      id: '/clinic-audit/language'
+      path: '/clinic-audit/language'
+      fullPath: '/clinic-audit/language'
+      preLoaderRoute: typeof ClinicAuditLanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinic-audit/report': {
       id: '/clinic-audit/report'
       path: '/clinic-audit/report'
@@ -110,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClinicAuditLanguageRoute: ClinicAuditLanguageRoute,
   ClinicAuditReportRoute: ClinicAuditReportRoute,
   ClinicAuditResultsRoute: ClinicAuditResultsRoute,
   ClinicAuditIndexRoute: ClinicAuditIndexRoute,
