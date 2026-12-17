@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AUDIT_QUESTIONS, type OptionId } from "@/lib/clinic-audit";
 import { getTranslation } from "@/lib/clinic-audit-i18n";
 import { leadSchema, leadSignature, normalisePhone, validateContact } from "@/lib/clinic-audit-lead";
-import { appendLeadRow, buildResponseCells, LEAD_SHEET_HEADERS } from "@/lib/clinic-audit-lead.server";
+import { auditIdempotencyKey, buildAuditEmail, sendAuditEmail } from "@/lib/clinic-audit-email.server";
 import { generatePersonalisedReport } from "@/lib/clinic-audit-report";
 import { calculateAuditResults } from "@/lib/clinic-audit-scoring";
 import { parseStoredAudit } from "@/lib/clinic-audit-store";
@@ -62,30 +62,30 @@ describe("clinic audit details", () => {
     expect(unnamed.whatsappMessage).toBe(getTranslation("en").report.ui.whatsappMessage);
   });
 
-  it("saves the ten answers and the report summary beside the details, in English", () => {
+  it("emails the details, ten answers, scores, weaknesses and recommendations, in English", () => {
     const answers: Record<string, OptionId> = {};
     [..."ABCADBBCBD"].forEach((letter, index) => {
       const item = AUDIT_QUESTIONS[index];
       if (item) answers[item.id] = letter as OptionId;
     });
-    const cells = buildResponseCells({ answers, clinicName: "City Clinic" });
-    expect(LEAD_SHEET_HEADERS).toHaveLength(5 + cells.length);
-    expect(cells).toHaveLength(16);
     const en = getTranslation("en");
-    expect(cells[0]).toBe(`A – ${en.questions["appointment-no-shows"].options.A}`);
-    expect(cells[9]).toBe(`D – ${en.questions["digital-patient-acquisition"].options.D}`);
-    expect(cells[10]).toBe("73% – Generally organised, with opportunities to improve");
-    expect(cells[11]).toBe("56% – Several opportunities to strengthen your digital presence");
-    expect(cells[13]).toBe(
-      [
-        `1. ${en.report.questions["unconverted-enquiries"].opportunities.C.title}`,
-        `2. ${en.report.questions["whatsapp-phone-enquiries"].opportunities.C.title}`,
-        `3. ${en.report.questions["patient-follow-ups"].opportunities.B.title}`,
-      ].join("\n"),
+    const email = buildAuditEmail(
+      { name: "Asha Roy", phone: "9242262240", clinicName: "City <b>Clinic</b>", language: "bn", answers },
+      new Date("2026-12-17T18:00:00Z"),
     );
-    expect(cells[14]).toBe(
-      [en.questions["reception-workload"].gapLabel, en.questions["digital-patient-acquisition"].gapLabel].join("\n"),
-    );
+    expect(email.subject).toBe("New clinic audit: City <b>Clinic</b> – Asha Roy");
+    expect(email.html).toContain("City &lt;b&gt;Clinic&lt;/b&gt;");
+    expect(email.html).not.toContain("<b>Clinic</b>");
+    expect(email.text).toContain("Phone number: +91 9242262240");
+    expect(email.text).toContain("Audit language: Bengali");
+    expect(email.text).toContain("Patient management & operations: 73% – Generally organised, with opportunities to improve");
+    expect(email.text).toContain("Digital presence & growth: 56% – Several opportunities to strengthen your digital presence");
+    expect(email.text).toContain(`Q1. ${en.questions["appointment-no-shows"].topic}: A – ${en.questions["appointment-no-shows"].options.A}`);
+    expect(email.text).toContain(`Q10. ${en.questions["digital-patient-acquisition"].topic}: D – ${en.questions["digital-patient-acquisition"].options.D}`);
+    const top = en.report.questions["unconverted-enquiries"];
+    expect(email.text).toContain(`1. ${top.opportunities.C.title}`);
+    expect(email.text).toContain(`   - ${top.steps.process[0]}`);
+    expect(email.text).toContain(`- ${en.questions["reception-workload"].gapLabel}`);
   });
 
   it("saves again only when the details or the answers have changed", () => {
@@ -96,53 +96,48 @@ describe("clinic audit details", () => {
     expect(leadSignature(contact, {})).not.toBe(leadSignature({ ...contact, name: "Ravi" }, {}));
   });
 
-  it("uses a Google service account directly when one is configured for Vercel", async () => {
-    const keyPair = await crypto.subtle.generateKey(
-      {
-        name: "RSASSA-PKCS1-v1_5",
-        modulusLength: 2048,
-        publicExponent: new Uint8Array([1, 0, 1]),
-        hash: "SHA-256",
-      },
-      true,
-      ["sign", "verify"],
-    );
-    const exportedKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
-    const base64 = Buffer.from(exportedKey).toString("base64");
-    const pem = `-----BEGIN PRIVATE KEY-----\n${base64.match(/.{1,64}/g)?.join("\n")}\n-----END PRIVATE KEY-----\n`;
-    const previous = process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
-    process.env["GOOGLE_SERVICE_ACCOUNT_JSON"] = JSON.stringify({
-      client_email: "audit@example.iam.gserviceaccount.com",
-      private_key: pem,
-    });
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "test-access-token" }) })
-      .mockResolvedValueOnce({ ok: true });
-    vi.stubGlobal("fetch", fetchMock);
+  it("reports success only when Resend accepts the email, and sends a repeat with the same key", async () => {
     const answers: Record<string, OptionId> = {};
     for (const item of AUDIT_QUESTIONS) answers[item.id] = "B";
+    const lead = { name: "Test User", phone: "9000000000", clinicName: "Test Clinic", language: "en" as const, answers };
+    const names = ["RESEND_API_KEY", "AUDIT_RECIPIENT_EMAIL", "AUDIT_FROM_EMAIL"] as const;
+    const previous = names.map((name) => process.env[name]);
+    process.env["RESEND_API_KEY"] = "re_test_key";
+    process.env["AUDIT_RECIPIENT_EMAIL"] = "owner@example.com";
+    process.env["AUDIT_FROM_EMAIL"] = "Chikitra Audit <audit@example.com>";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: "email-1" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: "email-1" }) })
+      .mockResolvedValueOnce({ ok: false, status: 403, text: async () => "domain not verified" })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchMock);
 
     try {
-      await appendLeadRow(
-        { name: "Test User", phone: "9000000000", clinicName: "Test Clinic", language: "en", answers },
-        new Date("2026-12-17T18:00:00Z"),
-      );
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      const tokenCall = fetchMock.mock.calls[0];
-      const appendCall = fetchMock.mock.calls[1];
-      expect(tokenCall?.[0]).toBe("https://oauth2.googleapis.com/token");
-      const tokenBody = (tokenCall?.[1] as RequestInit | undefined)?.body as URLSearchParams;
-      expect(tokenBody.get("assertion")).toBeTruthy();
-      expect(appendCall?.[0]).toBe(
-        "https://sheets.googleapis.com/v4/spreadsheets/1BfsjgCo45RmM3TbpYfi6_zOtcHHL_v6iqU81dz_-0Fg/values/Sheet1!A:U:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
-      );
-      expect((appendCall?.[1] as RequestInit | undefined)?.headers).toMatchObject({
-        Authorization: "Bearer test-access-token",
-      });
+      await sendAuditEmail(lead);
+      await sendAuditEmail(lead);
+      const first = fetchMock.mock.calls[0];
+      const init = first?.[1] as { headers: Record<string, string>; body: string };
+      expect(first?.[0]).toBe("https://api.resend.com/emails");
+      expect(init.headers["Authorization"]).toBe("Bearer re_test_key");
+      const body = JSON.parse(init.body) as Record<string, unknown>;
+      expect(body["to"]).toEqual(["owner@example.com"]);
+      expect(body["from"]).toBe("Chikitra Audit <audit@example.com>");
+      const repeat = fetchMock.mock.calls[1]?.[1] as { headers: Record<string, string> };
+      expect(repeat.headers["Idempotency-Key"]).toBe(init.headers["Idempotency-Key"]);
+      expect(init.headers["Idempotency-Key"]).toBe(await auditIdempotencyKey(lead));
+      expect(await auditIdempotencyKey({ ...lead, name: "Other User" })).not.toBe(await auditIdempotencyKey(lead));
+
+      await expect(sendAuditEmail(lead)).rejects.toThrow("Resend request failed [403]");
+      await expect(sendAuditEmail(lead)).rejects.toThrow("did not confirm");
+      delete process.env["AUDIT_RECIPIENT_EMAIL"];
+      await expect(sendAuditEmail(lead)).rejects.toThrow("AUDIT_RECIPIENT_EMAIL is not configured");
     } finally {
-      if (previous === undefined) delete process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
-      else process.env["GOOGLE_SERVICE_ACCOUNT_JSON"] = previous;
+      names.forEach((name, index) => {
+        const value = previous[index];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      });
       vi.unstubAllGlobals();
     }
   });

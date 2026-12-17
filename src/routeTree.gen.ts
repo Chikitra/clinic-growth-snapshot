@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiSendAuditEmailRouteImport } from './routes/api/send-audit-email'
 import { Route as ClinicAuditIndexRouteImport } from './routes/clinic-audit.index'
 import { Route as ClinicAuditDetailsRouteImport } from './routes/clinic-audit.details'
 import { Route as ClinicAuditLanguageRouteImport } from './routes/clinic-audit.language'
@@ -19,6 +20,11 @@ import { Route as ClinicAuditResultsRouteImport } from './routes/clinic-audit.re
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSendAuditEmailRoute = ApiSendAuditEmailRouteImport.update({
+  id: '/api/send-audit-email',
+  path: '/api/send-audit-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClinicAuditIndexRoute = ClinicAuditIndexRouteImport.update({
@@ -49,6 +55,7 @@ const ClinicAuditResultsRoute = ClinicAuditResultsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/send-audit-email': typeof ApiSendAuditEmailRoute
   '/clinic-audit/details': typeof ClinicAuditDetailsRoute
   '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/send-audit-email': typeof ApiSendAuditEmailRoute
   '/clinic-audit/details': typeof ClinicAuditDetailsRoute
   '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/send-audit-email': typeof ApiSendAuditEmailRoute
   '/clinic-audit/details': typeof ClinicAuditDetailsRoute
   '/clinic-audit/language': typeof ClinicAuditLanguageRoute
   '/clinic-audit/report': typeof ClinicAuditReportRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/send-audit-email'
     | '/clinic-audit/details'
     | '/clinic-audit/language'
     | '/clinic-audit/report'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/send-audit-email'
     | '/clinic-audit/details'
     | '/clinic-audit/language'
     | '/clinic-audit/report'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/api/send-audit-email'
     | '/clinic-audit/details'
     | '/clinic-audit/language'
     | '/clinic-audit/report'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiSendAuditEmailRoute: typeof ApiSendAuditEmailRoute
   ClinicAuditDetailsRoute: typeof ClinicAuditDetailsRoute
   ClinicAuditLanguageRoute: typeof ClinicAuditLanguageRoute
   ClinicAuditReportRoute: typeof ClinicAuditReportRoute
@@ -115,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/send-audit-email': {
+      id: '/api/send-audit-email'
+      path: '/api/send-audit-email'
+      fullPath: '/api/send-audit-email'
+      preLoaderRoute: typeof ApiSendAuditEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clinic-audit/': {
@@ -157,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiSendAuditEmailRoute: ApiSendAuditEmailRoute,
   ClinicAuditDetailsRoute: ClinicAuditDetailsRoute,
   ClinicAuditLanguageRoute: ClinicAuditLanguageRoute,
   ClinicAuditReportRoute: ClinicAuditReportRoute,

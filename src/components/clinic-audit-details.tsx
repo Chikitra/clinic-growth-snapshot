@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
 import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import { isAuditComplete } from "@/lib/clinic-audit";
@@ -12,7 +11,6 @@ import {
   type AuditContact,
   type ContactField,
 } from "@/lib/clinic-audit-lead";
-import { saveClinicLead } from "@/lib/clinic-audit-lead.functions";
 import {
   markAuditCompleted,
   setAuditContact,
@@ -26,8 +24,8 @@ const EMPTY: AuditContact = { name: "", phone: "", clinicName: "" };
 
 /**
  * Shown after the last question: the visitor gives their name, phone number
- * and clinic name, which are saved with their answers and report summary to
- * Chikitra's Google Sheet before the results open.
+ * and clinic name, which are emailed with their answers and report to the
+ * Chikitra team before the results open.
  */
 export function ClinicAuditDetails() {
   const hydrated = useHydrated();
@@ -41,11 +39,18 @@ export function ClinicAuditDetails() {
   const [invalid, setInvalid] = useState<readonly ContactField[]>([]);
   const form = draft ?? saved ?? EMPTY;
 
-  const save = useServerFn(saveClinicLead);
   const mutation = useMutation({
     mutationFn: async (contact: AuditContact) => {
-      const result = await save({ data: { ...contact, language, answers } });
-      if (!result.ok) throw new Error("Details were not saved");
+      // Only the details and answer ids are sent; the server builds the email itself.
+      const response = await fetch("/api/send-audit-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...contact, language, answers }),
+      });
+      const result: unknown = response.ok ? await response.json() : null;
+      const accepted =
+        typeof result === "object" && result !== null && (result as Record<string, unknown>)["ok"] === true;
+      if (!accepted) throw new Error("The audit email was not accepted");
       return contact;
     },
     onSuccess: (contact) => finish(contact),
@@ -74,8 +79,8 @@ export function ClinicAuditDetails() {
     }
     setInvalid([]);
     const { contact } = checked;
-    // The same details and answers are not written to the sheet twice; changed
-    // answers are saved again as a new row.
+    // The same details and answers are not emailed twice; changed answers are
+    // sent again as a new email.
     if (savedSignature === leadSignature(contact, answers)) finish(contact);
     else mutation.mutate(contact);
   }
