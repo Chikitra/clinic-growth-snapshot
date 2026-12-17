@@ -3,8 +3,8 @@ import { leadSchema } from "./clinic-audit-lead";
 import { appendLeadRow } from "./clinic-audit-lead.server";
 
 /**
- * Saves a visitor's name, phone number and clinic name to the owner's Google
- * Sheet. Public by design (the audit has no sign-in): it only ever adds a
+ * Saves a visitor's name, phone number, clinic name, ten answers and report
+ * summary to the owner's Google Sheet. Public by design (the audit has no sign-in): it only ever adds a
  * row and returns nothing from the sheet.
  */
 export const saveClinicLead = createServerFn({ method: "POST" })

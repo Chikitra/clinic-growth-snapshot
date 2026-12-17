@@ -25,6 +25,8 @@ export interface StoredAudit {
   completedAt: string | null;
   /** Name, phone number and clinic name, once the visitor has given them. */
   contact: AuditContact | null;
+  /** Which details and answers were last saved to the sheet (see leadSignature). */
+  savedSignature: string | null;
 }
 
 function parseContact(raw: unknown): AuditContact | null {
@@ -43,7 +45,7 @@ function parseContact(raw: unknown): AuditContact | null {
 /** Reads a stored value; an older value holding only the answers is still accepted. */
 export function parseStoredAudit(raw: unknown): StoredAudit {
   if (typeof raw !== "object" || raw === null) {
-    return { language: null, answers: EMPTY, completedAt: null, contact: null };
+    return { language: null, answers: EMPTY, completedAt: null, contact: null, savedSignature: null };
   }
   const record = raw as Record<string, unknown>;
   const stored = record["answers"];
@@ -56,6 +58,7 @@ export function parseStoredAudit(raw: unknown): StoredAudit {
     completedAt:
       typeof completedAt === "string" && !Number.isNaN(Date.parse(completedAt)) ? completedAt : null,
     contact: parseContact(record["contact"]),
+    savedSignature: typeof record["savedSignature"] === "string" ? record["savedSignature"] : null,
   };
 }
 
@@ -63,6 +66,7 @@ let answers: AuditAnswers = EMPTY;
 let language: LanguageCode | null = null;
 let completedAt: string | null = null;
 let contact: AuditContact | null = null;
+let savedSignature: string | null = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -71,18 +75,19 @@ function load() {
   loaded = true;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (raw) ({ language, answers, completedAt, contact } = parseStoredAudit(JSON.parse(raw)));
+    if (raw) ({ language, answers, completedAt, contact, savedSignature } = parseStoredAudit(JSON.parse(raw)));
   } catch {
     answers = EMPTY;
     language = null;
     completedAt = null;
     contact = null;
+    savedSignature = null;
   }
 }
 
 function commit() {
   try {
-    const stored: StoredAudit = { language, answers, completedAt, contact };
+    const stored: StoredAudit = { language, answers, completedAt, contact, savedSignature };
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
     // Storage can be unavailable (private mode); the audit stays in memory.
@@ -132,9 +137,10 @@ export function useAuditCompletedAt(): string | null {
 }
 
 /** Keeps the visitor's details for this visit, so the report can show the clinic name. */
-export function setAuditContact(next: AuditContact) {
+export function setAuditContact(next: AuditContact, signature: string) {
   load();
   contact = next;
+  savedSignature = signature;
   commit();
 }
 
@@ -146,6 +152,16 @@ function getContactSnapshot(): AuditContact | null {
 /** The visitor's details, or null when they have not given them yet. */
 export function useAuditContact(): AuditContact | null {
   return useSyncExternalStore(subscribe, getContactSnapshot, () => null);
+}
+
+function getSavedSignatureSnapshot(): string | null {
+  load();
+  return savedSignature;
+}
+
+/** The signature of what was last saved to the sheet, or null. */
+export function useAuditSavedSignature(): string | null {
+  return useSyncExternalStore(subscribe, getSavedSignatureSnapshot, () => null);
 }
 
 /** Changing language never touches the answers. */

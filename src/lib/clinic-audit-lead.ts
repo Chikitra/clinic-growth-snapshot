@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAuditComplete, OPTION_IDS, sanitizeAnswers, type AuditAnswers } from "./clinic-audit";
 
 /** The visitor's contact details, collected after the last question. */
 export interface AuditContact {
@@ -43,5 +44,18 @@ export const leadSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/),
   clinicName: z.string().trim().min(1).max(CONTACT_LIMITS.clinicName),
   language: z.enum(["en", "hi", "bn", "as"]),
+  /** The ten answers as option ids, so the server can rebuild the scores and report itself. */
+  answers: z
+    .record(z.string().max(60), z.enum(OPTION_IDS))
+    .refine((value) => isAuditComplete(sanitizeAnswers(value)), "All ten questions need an answer")
+    .transform((value) => sanitizeAnswers(value)),
 });
 export type LeadInput = z.infer<typeof leadSchema>;
+
+/** Identifies one saved submission, so the same details and answers are not saved twice. */
+export function leadSignature(contact: AuditContact, answers: AuditAnswers): string {
+  const sorted = Object.keys(answers)
+    .sort()
+    .map((id) => `${id}:${answers[id] ?? ""}`);
+  return [contact.name, contact.phone, contact.clinicName, ...sorted].join("|");
+}

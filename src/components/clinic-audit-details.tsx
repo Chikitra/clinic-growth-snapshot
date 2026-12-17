@@ -7,6 +7,7 @@ import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import { isAuditComplete } from "@/lib/clinic-audit";
 import {
   CONTACT_LIMITS,
+  leadSignature,
   validateContact,
   type AuditContact,
   type ContactField,
@@ -17,6 +18,7 @@ import {
   setAuditContact,
   useAuditAnswers,
   useAuditContact,
+  useAuditSavedSignature,
   useAuditTranslation,
 } from "@/lib/clinic-audit-store";
 
@@ -24,14 +26,15 @@ const EMPTY: AuditContact = { name: "", phone: "", clinicName: "" };
 
 /**
  * Shown after the last question: the visitor gives their name, phone number
- * and clinic name, which are saved to Chikitra's Google Sheet before the
- * results open.
+ * and clinic name, which are saved with their answers and report summary to
+ * Chikitra's Google Sheet before the results open.
  */
 export function ClinicAuditDetails() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const answers = useAuditAnswers();
   const saved = useAuditContact();
+  const savedSignature = useAuditSavedSignature();
   const { t, language, hasChosenLanguage } = useAuditTranslation();
   const d = t.details;
   const [draft, setDraft] = useState<AuditContact | null>(null);
@@ -41,7 +44,7 @@ export function ClinicAuditDetails() {
   const save = useServerFn(saveClinicLead);
   const mutation = useMutation({
     mutationFn: async (contact: AuditContact) => {
-      const result = await save({ data: { ...contact, language } });
+      const result = await save({ data: { ...contact, language, answers } });
       if (!result.ok) throw new Error("Details were not saved");
       return contact;
     },
@@ -56,7 +59,7 @@ export function ClinicAuditDetails() {
   }, [needsLanguage, needsAnswers, navigate]);
 
   function finish(contact: AuditContact) {
-    setAuditContact(contact);
+    setAuditContact(contact, leadSignature(contact, answers));
     markAuditCompleted();
     void navigate({ to: "/clinic-audit/results" });
   }
@@ -71,13 +74,9 @@ export function ClinicAuditDetails() {
     }
     setInvalid([]);
     const { contact } = checked;
-    // Details already saved in this visit are not written to the sheet twice.
-    const unchanged =
-      saved !== null &&
-      saved.name === contact.name &&
-      saved.phone === contact.phone &&
-      saved.clinicName === contact.clinicName;
-    if (unchanged) finish(contact);
+    // The same details and answers are not written to the sheet twice; changed
+    // answers are saved again as a new row.
+    if (savedSignature === leadSignature(contact, answers)) finish(contact);
     else mutation.mutate(contact);
   }
 
