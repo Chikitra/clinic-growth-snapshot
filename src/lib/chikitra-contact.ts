@@ -4,6 +4,9 @@
  */
 export const CHIKITRA_WHATSAPP_NUMBER = "919242262240";
 
+/** Chikitra's official clinic-audit consultation booking page. */
+export const CHIKITRA_CALENDLY_URL = "https://calendly.com/chikitraofficial/chikitra-clinic-audit-consultation";
+
 /** Click-to-chat link with a pre-filled message; null when no number is set. */
 export function buildWhatsAppLink(
   message: string,

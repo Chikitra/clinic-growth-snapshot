@@ -33,6 +33,7 @@ import {
   useAuditTranslation,
 } from "@/lib/clinic-audit-store";
 import type { AuditSection } from "@/lib/clinic-audit";
+import { CHIKITRA_CALENDLY_URL } from "@/lib/chikitra-contact";
 
 const BAND_TEXT: Readonly<Record<ScoreBand, string>> = {
   strong: "text-score-strong",
@@ -150,6 +151,37 @@ export function ClinicAuditResults() {
             </p>
           ) : null}
         </header>
+
+        <section
+          aria-label={p.consultationLabel}
+          data-testid="top-consultation-ctas"
+          className="mt-7 rounded-3xl border border-brand-muted/50 bg-primary-hover p-5 shadow-audit sm:p-6"
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+              <a
+                href={CHIKITRA_CALENDLY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="calendar-cta"
+                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-center text-base font-bold text-cta-foreground shadow-cta transition-colors hover:bg-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <CalendarCheck className="size-5 shrink-0" aria-hidden="true" />
+                {p.calendarButton}
+              </a>
+            {report.whatsappUrl ? (
+              <a
+                href={report.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="top-whatsapp-cta"
+                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-brand-muted/60 px-6 py-3 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <MessageCircle className="size-4.5 shrink-0" aria-hidden="true" />
+                {p.chatButton}
+              </a>
+            ) : null}
+          </div>
+        </section>
 
         <div className="audit-card-enter mt-8 grid gap-5 md:grid-cols-2">
           <ScoreCard score={report.operational} t={t} language={language} />

@@ -1,5 +1,9 @@
 # Current tasks
 
+- [x] Add top results consultation buttons before report content, preserving the bottom WhatsApp CTA.
+- [x] Connect the official Calendly consultation URL supplied by the owner.
+- [x] Verify top consultation CTAs in all four languages on mobile and desktop.
+
 - [x] Add a country-code field defaulting to +91 and restrict mobile-number digits, with matching server checks.
 - [x] Verify phone entry, country-code saving and translated details screens on mobile and desktop.
 

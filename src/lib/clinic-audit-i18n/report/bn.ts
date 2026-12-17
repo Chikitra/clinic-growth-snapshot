@@ -4,6 +4,9 @@ import { q } from "./build";
 export const reportBn: ReportTranslation = {
   ui: {
     completedOn: "সম্পূর্ণ হয়েছে: {date}",
+    consultationLabel: "আপনার ক্লিনিক অডিট নিয়ে কথা বলুন",
+    calendarButton: "ক্যালেন্ডারে আপনার সময় বুক করুন",
+    chatButton: "WhatsApp-এ আমাদের সঙ্গে কথা বলুন",
     strengthsTitle: "আপনার ক্লিনিক এখনই যা ভালোভাবে করছে",
     strengthsText:
       "আপনার উত্তরে এমন কিছু অভ্যাসও উঠে এসেছে, যা এখনই আপনার ক্লিনিককে আরও ভালোভাবে চলতে সাহায্য করছে।",

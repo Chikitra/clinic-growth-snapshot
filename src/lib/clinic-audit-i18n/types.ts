@@ -36,6 +36,9 @@ export interface ReportTranslation {
   ui: {
     /** {date} */
     completedOn: string;
+    consultationLabel: string;
+    calendarButton: string;
+    chatButton: string;
     strengthsTitle: string;
     strengthsText: string;
     established: string;

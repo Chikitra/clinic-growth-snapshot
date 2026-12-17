@@ -4,6 +4,9 @@ import { q } from "./build";
 export const reportEn: ReportTranslation = {
   ui: {
     completedOn: "Completed on {date}",
+    consultationLabel: "Discuss your clinic audit",
+    calendarButton: "Book Your Slot on Calendar",
+    chatButton: "Chat With Us on WhatsApp",
     strengthsTitle: "What Your Clinic Is Already Doing Well",
     strengthsText:
       "Your responses also highlight practices that are already helping your clinic operate more effectively.",
