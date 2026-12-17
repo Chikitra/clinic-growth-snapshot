@@ -5,7 +5,6 @@ import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import { AUDIT_QUESTIONS, canProceed, OPTION_IDS, progressPercent, type OptionId } from "@/lib/clinic-audit";
 import { fill } from "@/lib/clinic-audit-i18n";
 import {
-  markAuditCompleted,
   setAuditAnswer,
   useAuditAnswers,
   useAuditTranslation,
@@ -55,8 +54,7 @@ export function ClinicAuditQuestionnaire() {
   function handleNext() {
     if (!canProceed(current, answers)) return;
     if (isLast) {
-      markAuditCompleted();
-      void navigate({ to: "/clinic-audit/results" });
+      void navigate({ to: "/clinic-audit/details" });
       return;
     }
     goTo(index + 1);
@@ -153,7 +151,7 @@ export function ClinicAuditQuestionnaire() {
             disabled={!nextEnabled}
             className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-4 text-center text-sm leading-tight sm:px-6 font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
           >
-            {isLast ? t.ui.completeAudit : t.ui.next}
+            {t.ui.next}
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </div>

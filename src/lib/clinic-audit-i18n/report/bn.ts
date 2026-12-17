@@ -50,6 +50,7 @@ export const reportBn: ReportTranslation = {
       "নমস্কার Chikitra, আমি ফ্রি ক্লিনিক অডিট সম্পূর্ণ করেছি। আমার ক্লিনিক রিপোর্টে যে উন্নতির সুযোগগুলো উঠে এসেছে, সেগুলো নিয়ে কথা বলতে চাই।",
     whatsappMessageStrong:
       "নমস্কার Chikitra, আমি ফ্রি ক্লিনিক অডিট সম্পূর্ণ করেছি। আমার ক্লিনিক রিপোর্ট নিয়ে কথা বলতে চাই।",
+    whatsappClinic: "ক্লিনিক: {clinic}",
   },
   services: {
     "whatsapp-automation": {

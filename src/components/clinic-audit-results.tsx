@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Link, useHydrated } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarCheck,
@@ -29,6 +29,7 @@ import {
   markAuditCompleted,
   useAuditAnswers,
   useAuditCompletedAt,
+  useAuditContact,
   useAuditTranslation,
 } from "@/lib/clinic-audit-store";
 import type { AuditSection } from "@/lib/clinic-audit";
@@ -55,17 +56,37 @@ export function ClinicAuditResults() {
   const r = t.results;
   const results = useMemo(() => calculateAuditResults(answers), [answers]);
   const completedAt = useAuditCompletedAt();
+  const contact = useAuditContact();
+  const navigate = useNavigate();
+  const needsDetails = hydrated && results.isComplete && contact === null;
   const report = useMemo(
-    () => generatePersonalisedReport(answers, results, language, completedAt),
-    [answers, results, language, completedAt],
+    () => generatePersonalisedReport(answers, results, language, completedAt, contact?.clinicName ?? null),
+    [answers, results, language, completedAt, contact],
   );
   const p = t.report.ui;
   const completedLabel = formatCompletionDate(completedAt, language);
 
   // A finished audit opened without a recorded time (an older visit) gets one now.
   useEffect(() => {
-    if (hydrated && results.isComplete && completedAt === null) markAuditCompleted();
-  }, [hydrated, results.isComplete, completedAt]);
+    if (hydrated && results.isComplete && contact !== null && completedAt === null) {
+      markAuditCompleted();
+    }
+  }, [hydrated, results.isComplete, contact, completedAt]);
+
+  // The report is shown only after the visitor's details screen.
+  useEffect(() => {
+    if (needsDetails) void navigate({ to: "/clinic-audit/details", replace: true });
+  }, [needsDetails, navigate]);
+
+  if (needsDetails) {
+    return (
+      <ClinicAuditShell ready={false}>
+        <p role="status" className="relative px-5 py-16 text-center text-sm text-primary-foreground/70">
+          {t.ui.loading}
+        </p>
+      </ClinicAuditShell>
+    );
+  }
 
   if (!hydrated || !results.isComplete) {
     return (
@@ -108,6 +129,14 @@ export function ClinicAuditResults() {
           <h1 className="text-balance mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-primary-foreground sm:text-4xl">
             {r.title}
           </h1>
+          {report.clinicName ? (
+            <p
+              data-testid="clinic-name"
+              className="mt-3 break-words font-display text-xl font-bold text-brand-bright sm:text-2xl"
+            >
+              {report.clinicName}
+            </p>
+          ) : null}
           <p className="mt-4 text-[0.9375rem] leading-7 text-primary-foreground/80 sm:text-base">
             {r.intro}
           </p>

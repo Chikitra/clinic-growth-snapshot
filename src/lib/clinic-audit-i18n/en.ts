@@ -201,6 +201,20 @@ export const en: AuditTranslation = {
       },
     },
   },
+  details: {
+    title: "One last step before your results",
+    text: "Tell us a little about you so we can put your clinic's name on your report.",
+    nameLabel: "Your name",
+    phoneLabel: "Phone number",
+    clinicLabel: "Clinic name",
+    nameError: "Please enter your name.",
+    phoneError: "Please enter a valid 10-digit phone number.",
+    clinicError: "Please enter your clinic name.",
+    saving: "Saving your details…",
+    saveError: "We couldn't save your details. Please check your connection and try again.",
+    note: "Your details are shared with Chikitra so the team can follow up on your audit.",
+    back: "Back to questions",
+  },
   results: {
     auditComplete: "AUDIT COMPLETE",
     title:

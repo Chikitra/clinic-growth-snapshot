@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { sanitizeAnswers, type AuditAnswers, type OptionId } from "./clinic-audit";
+import type { AuditContact } from "./clinic-audit-lead";
 import {
   DEFAULT_LANGUAGE,
   getTranslation,
@@ -10,7 +11,7 @@ import {
 
 /**
  * Holds the visitor's chosen language and audit answers for the whole visit.
- * They are mirrored to sessionStorage as { language, answers, completedAt } so a refresh or
+ * They are mirrored to sessionStorage as { language, answers, completedAt, contact } so a refresh or
  * the results screen can still read them. Answers are stored as option ids
  * (A–D), never as translated text, so they mean the same in every language.
  */
@@ -22,12 +23,27 @@ export interface StoredAudit {
   answers: AuditAnswers;
   /** ISO date and time the visitor finished the audit, or null. */
   completedAt: string | null;
+  /** Name, phone number and clinic name, once the visitor has given them. */
+  contact: AuditContact | null;
+}
+
+function parseContact(raw: unknown): AuditContact | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const record = raw as Record<string, unknown>;
+  const name = record["name"];
+  const phone = record["phone"];
+  const clinicName = record["clinicName"];
+  if (typeof name !== "string" || typeof phone !== "string" || typeof clinicName !== "string") {
+    return null;
+  }
+  if (!name || !phone || !clinicName) return null;
+  return { name, phone, clinicName };
 }
 
 /** Reads a stored value; an older value holding only the answers is still accepted. */
 export function parseStoredAudit(raw: unknown): StoredAudit {
   if (typeof raw !== "object" || raw === null) {
-    return { language: null, answers: EMPTY, completedAt: null };
+    return { language: null, answers: EMPTY, completedAt: null, contact: null };
   }
   const record = raw as Record<string, unknown>;
   const stored = record["answers"];
@@ -39,12 +55,14 @@ export function parseStoredAudit(raw: unknown): StoredAudit {
     answers: sanitizeAnswers(hasAnswers ? stored : raw),
     completedAt:
       typeof completedAt === "string" && !Number.isNaN(Date.parse(completedAt)) ? completedAt : null,
+    contact: parseContact(record["contact"]),
   };
 }
 
 let answers: AuditAnswers = EMPTY;
 let language: LanguageCode | null = null;
 let completedAt: string | null = null;
+let contact: AuditContact | null = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -53,17 +71,18 @@ function load() {
   loaded = true;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (raw) ({ language, answers, completedAt } = parseStoredAudit(JSON.parse(raw)));
+    if (raw) ({ language, answers, completedAt, contact } = parseStoredAudit(JSON.parse(raw)));
   } catch {
     answers = EMPTY;
     language = null;
     completedAt = null;
+    contact = null;
   }
 }
 
 function commit() {
   try {
-    const stored: StoredAudit = { language, answers, completedAt };
+    const stored: StoredAudit = { language, answers, completedAt, contact };
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
     // Storage can be unavailable (private mode); the audit stays in memory.
@@ -110,6 +129,23 @@ function getCompletedAtSnapshot(): string | null {
 /** When the visitor finished the audit, or null if they have not yet. */
 export function useAuditCompletedAt(): string | null {
   return useSyncExternalStore(subscribe, getCompletedAtSnapshot, () => null);
+}
+
+/** Keeps the visitor's details for this visit, so the report can show the clinic name. */
+export function setAuditContact(next: AuditContact) {
+  load();
+  contact = next;
+  commit();
+}
+
+function getContactSnapshot(): AuditContact | null {
+  load();
+  return contact;
+}
+
+/** The visitor's details, or null when they have not given them yet. */
+export function useAuditContact(): AuditContact | null {
+  return useSyncExternalStore(subscribe, getContactSnapshot, () => null);
 }
 
 /** Changing language never touches the answers. */

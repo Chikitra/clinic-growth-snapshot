@@ -50,6 +50,7 @@ export const reportHi: ReportTranslation = {
       "नमस्ते Chikitra, मैंने फ़्री क्लिनिक ऑडिट पूरा किया है। मैं अपनी क्लिनिक रिपोर्ट में बताए गए सुधार के मौक़ों पर बात करना चाहता/चाहती हूँ।",
     whatsappMessageStrong:
       "नमस्ते Chikitra, मैंने फ़्री क्लिनिक ऑडिट पूरा किया है। मैं अपनी क्लिनिक रिपोर्ट पर बात करना चाहता/चाहती हूँ।",
+    whatsappClinic: "क्लिनिक: {clinic}",
   },
   services: {
     "whatsapp-automation": {

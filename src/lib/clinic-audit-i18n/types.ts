@@ -70,6 +70,8 @@ export interface ReportTranslation {
     ctaNote: string;
     whatsappMessage: string;
     whatsappMessageStrong: string;
+    /** {clinic}; added to the WhatsApp message when the clinic name is known */
+    whatsappClinic: string;
   };
   services: Readonly<Record<ChikitraServiceId, { name: string; description: string }>>;
   questions: Readonly<Record<AuditQuestionId, QuestionReportText>>;
@@ -102,6 +104,21 @@ export interface AuditTranslation {
     loading: string;
   };
   questions: Readonly<Record<AuditQuestionId, QuestionText>>;
+  /** The screen after the last question that asks who the visitor is. */
+  details: {
+    title: string;
+    text: string;
+    nameLabel: string;
+    phoneLabel: string;
+    clinicLabel: string;
+    nameError: string;
+    phoneError: string;
+    clinicError: string;
+    saving: string;
+    saveError: string;
+    note: string;
+    back: string;
+  };
   results: {
     auditComplete: string;
     title: string;

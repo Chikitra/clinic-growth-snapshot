@@ -100,12 +100,14 @@ describe("clinic audit languages", () => {
       language: "as",
       answers: { [first]: "B" },
       completedAt: null,
+      contact: null,
     });
     // A value saved before languages existed held only the answers.
     expect(parseStoredAudit({ [first]: "C" })).toEqual({
       language: null,
       answers: { [first]: "C" },
       completedAt: null,
+      contact: null,
     });
     expect(parseStoredAudit({ language: "fr", answers: {} }).language).toBeNull();
   });

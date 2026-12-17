@@ -6,7 +6,7 @@ import {
   type AuditSection,
   type OptionId,
 } from "./clinic-audit";
-import { getTranslation, type LanguageCode } from "./clinic-audit-i18n";
+import { fill, getTranslation, type LanguageCode } from "./clinic-audit-i18n";
 import type { AuditResults, SectionScore, VisibilityGap } from "./clinic-audit-scoring";
 
 /**
@@ -240,6 +240,8 @@ export interface PersonalisedReport {
   language: LanguageCode;
   /** ISO date and time the audit was completed, when known. */
   completedAt: string | null;
+  /** The clinic's name as the visitor gave it; null when not given. Never invented. */
+  clinicName: string | null;
   answers: AuditAnswers;
   operational: SectionScore;
   digital: SectionScore;
@@ -260,6 +262,7 @@ export function generatePersonalisedReport(
   scores: AuditResults,
   language: LanguageCode,
   completedAt: string | null = null,
+  clinicName: string | null = null,
 ): PersonalisedReport {
   const t = getTranslation(language);
   const service = (id: ChikitraServiceId): ReportService => ({ id, ...t.report.services[id] });
@@ -286,11 +289,16 @@ export function generatePersonalisedReport(
 
   const serviceIds = new Set(opportunities.flatMap((item) => item.services.map((s) => s.id)));
   const allStrong = opportunities.length === 0;
-  const whatsappMessage = allStrong ? t.report.ui.whatsappMessageStrong : t.report.ui.whatsappMessage;
+  const clinic = clinicName?.trim() || null;
+  const greeting = allStrong ? t.report.ui.whatsappMessageStrong : t.report.ui.whatsappMessage;
+  const whatsappMessage = clinic
+    ? `${greeting}\n${fill(t.report.ui.whatsappClinic, { clinic })}`
+    : greeting;
 
   return {
     language,
     completedAt,
+    clinicName: clinic,
     answers,
     operational: scores.operational,
     digital: scores.digital,

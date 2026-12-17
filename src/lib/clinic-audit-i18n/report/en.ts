@@ -50,6 +50,7 @@ export const reportEn: ReportTranslation = {
       "Hello Chikitra, I have completed the Free Clinic Audit. I would like to discuss the improvement opportunities identified in my clinic report.",
     whatsappMessageStrong:
       "Hello Chikitra, I have completed the Free Clinic Audit. I would like to discuss my clinic report.",
+    whatsappClinic: "Clinic: {clinic}",
   },
   services: {
     "whatsapp-automation": {
