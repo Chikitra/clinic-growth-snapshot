@@ -401,7 +401,7 @@ function OpportunityCard({
 }) {
   const p = t.report.ui;
   const isGap = opportunity.kind === "visibility";
-  const label = "text-xs font-semibold uppercase tracking-[0.1em] text-accent-foreground";
+  const label = "text-xs font-semibold text-accent-foreground";
   return (
     <article
       data-testid="opportunity"
