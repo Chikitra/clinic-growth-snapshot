@@ -163,7 +163,7 @@ export function ClinicAuditResults() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="calendar-cta"
-                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-center text-base font-bold text-cta-foreground shadow-cta transition-colors hover:bg-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="consultation-calendar inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border px-6 py-3 text-center text-base font-bold transition-[filter,box-shadow] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               >
                 <CalendarCheck className="size-5 shrink-0" aria-hidden="true" />
                 {p.calendarButton}
@@ -174,7 +174,7 @@ export function ClinicAuditResults() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="top-whatsapp-cta"
-                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-brand-muted/60 px-6 py-3 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="consultation-chat inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border px-6 py-3 text-center text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               >
                 <MessageCircle className="size-4.5 shrink-0" aria-hidden="true" />
                 {p.chatButton}
