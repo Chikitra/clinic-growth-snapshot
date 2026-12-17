@@ -68,7 +68,7 @@ export function buildAuditEmail(lead: LeadInput, at: Date = new Date()): AuditEm
 
   const details: readonly (readonly [string, string])[] = [
     ["Name", lead.name],
-    ["Phone number", `+91 ${lead.phone}`],
+    ["Phone number", `${lead.countryCode ?? "+91"} ${lead.phone}`],
     ["Clinic name", lead.clinicName],
     ["Audit language", LANGUAGE_NAMES[lead.language]],
     ["Submitted at (IST)", submittedAt],

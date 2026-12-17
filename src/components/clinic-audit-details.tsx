@@ -6,6 +6,9 @@ import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import { isAuditComplete } from "@/lib/clinic-audit";
 import {
   CONTACT_LIMITS,
+  DEFAULT_COUNTRY_CODE,
+  limitPhoneInput,
+  phoneDigitLimit,
   leadSignature,
   validateContact,
   type AuditContact,
@@ -20,7 +23,7 @@ import {
   useAuditTranslation,
 } from "@/lib/clinic-audit-store";
 
-const EMPTY: AuditContact = { name: "", phone: "", clinicName: "" };
+const EMPTY: AuditContact = { name: "", phone: "", clinicName: "", countryCode: DEFAULT_COUNTRY_CODE };
 
 /**
  * Shown after the last question: the visitor gives their name, phone number
@@ -86,7 +89,9 @@ export function ClinicAuditDetails() {
   }
 
   function update(field: ContactField, value: string) {
-    setDraft({ ...form, [field]: value });
+    if (field === "phone") value = limitPhoneInput(value, form.countryCode ?? DEFAULT_COUNTRY_CODE);
+    if (field === "countryCode") value = `+${value.replace(/\D/g, "").slice(0, 3)}`;
+    setDraft({ ...form, [field]: value, ...(field === "countryCode" ? { phone: limitPhoneInput(form.phone, value) } : {}) });
     if (invalid.includes(field)) setInvalid(invalid.filter((item) => item !== field));
   }
 
@@ -94,6 +99,7 @@ export function ClinicAuditDetails() {
   const errors: Readonly<Record<ContactField, string>> = {
     name: d.nameError,
     phone: d.phoneError,
+    countryCode: d.countryCodeError,
     clinicName: d.clinicError,
   };
   const fields: readonly {
@@ -104,7 +110,8 @@ export function ClinicAuditDetails() {
     maxLength: number;
   }[] = [
     { field: "name", label: d.nameLabel, type: "text", autoComplete: "name", maxLength: CONTACT_LIMITS.name },
-    { field: "phone", label: d.phoneLabel, type: "tel", autoComplete: "tel", maxLength: CONTACT_LIMITS.phoneInput },
+    { field: "countryCode", label: d.countryCodeLabel, type: "tel", autoComplete: "tel-country-code", maxLength: CONTACT_LIMITS.countryCode },
+    { field: "phone", label: d.phoneLabel, type: "tel", autoComplete: "tel-national", maxLength: phoneDigitLimit(form.countryCode ?? DEFAULT_COUNTRY_CODE) },
     { field: "clinicName", label: d.clinicLabel, type: "text", autoComplete: "organization", maxLength: CONTACT_LIMITS.clinicName },
   ];
 
@@ -123,12 +130,12 @@ export function ClinicAuditDetails() {
               {d.text}
             </p>
 
-            <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-4">
+            <form noValidate onSubmit={handleSubmit} className="mt-6 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-4">
               {fields.map(({ field, label, type, autoComplete, maxLength }) => {
                 const hasError = invalid.includes(field);
                 const id = `details-${field}`;
                 return (
-                  <div key={field}>
+                  <div key={field} className={field === "countryCode" || field === "phone" ? "min-w-0" : "col-span-2"}>
                     <label htmlFor={id} className="block text-sm font-semibold text-foreground">
                       {label}
                     </label>
@@ -136,17 +143,26 @@ export function ClinicAuditDetails() {
                       id={id}
                       name={field}
                       type={type}
-                      inputMode={type === "tel" ? "tel" : "text"}
+                      inputMode={type === "tel" ? "numeric" : "text"}
                       autoComplete={autoComplete}
                       maxLength={maxLength}
-                      value={form[field]}
+                      value={form[field] ?? DEFAULT_COUNTRY_CODE}
                       onChange={(event) => update(field, event.target.value)}
+                      onPaste={field === "phone" ? (event) => {
+                        event.preventDefault();
+                        const input = event.currentTarget;
+                        const pasted = event.clipboardData.getData("text");
+                        const start = input.selectionStart ?? 0;
+                        const end = input.selectionEnd ?? input.value.length;
+                        update("phone", input.value.slice(0, start) + pasted + input.value.slice(end));
+                      } : undefined}
                       aria-invalid={hasError}
-                      aria-describedby={hasError ? `${id}-error` : undefined}
+                      aria-describedby={[hasError ? `${id}-error` : "", field === "phone" ? `${id}-hint` : ""].filter(Boolean).join(" ") || undefined}
                       className={`mt-2 block min-h-13 w-full rounded-2xl border-2 bg-surface-subtle px-4 text-base text-foreground transition-colors duration-200 focus-visible:border-cta focus-visible:bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
                         hasError ? "border-score-review" : "border-border"
                       }`}
                     />
+                    {field === "phone" ? <p id={`${id}-hint`} className="mt-1.5 text-xs leading-5 text-muted-foreground">{d.phoneHint}</p> : null}
                     {hasError ? (
                       <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-score-review">
                         {errors[field]}
@@ -159,7 +175,7 @@ export function ClinicAuditDetails() {
               {mutation.isError ? (
                 <p
                   role="alert"
-                  className="rounded-2xl bg-accent px-4 py-3 text-sm leading-6 text-accent-foreground"
+                  className="col-span-2 rounded-2xl bg-accent px-4 py-3 text-sm leading-6 text-accent-foreground"
                 >
                   {d.saveError}
                 </p>
@@ -168,7 +184,7 @@ export function ClinicAuditDetails() {
               <button
                 type="submit"
                 disabled={mutation.isPending}
-                className="mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-center text-base font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+                className="col-span-2 mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-center text-base font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
               >
                 {mutation.isPending ? d.saving : t.ui.completeAudit}
                 {mutation.isPending ? null : <ArrowRight className="size-4 shrink-0" aria-hidden="true" />}

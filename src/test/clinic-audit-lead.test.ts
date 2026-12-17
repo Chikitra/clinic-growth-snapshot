@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AUDIT_QUESTIONS, type OptionId } from "@/lib/clinic-audit";
 import { getTranslation } from "@/lib/clinic-audit-i18n";
-import { leadSchema, leadSignature, normalisePhone, validateContact } from "@/lib/clinic-audit-lead";
+import { leadSchema, leadSignature, limitPhoneInput, normalisePhone, normaliseCountryCode, phoneDigitLimit, validateContact } from "@/lib/clinic-audit-lead";
 import { auditIdempotencyKey, buildAuditEmail, sendAuditEmail } from "@/lib/clinic-audit-email.server";
 import { generatePersonalisedReport } from "@/lib/clinic-audit-report";
 import { calculateAuditResults } from "@/lib/clinic-audit-scoring";
@@ -15,7 +15,7 @@ describe("clinic audit details", () => {
     });
     expect(validateContact({ name: " Asha  Roy ", phone: "92422 62240", clinicName: " City Clinic " })).toEqual({
       ok: true,
-      contact: { name: "Asha Roy", phone: "9242262240", clinicName: "City Clinic" },
+      contact: { name: "Asha Roy", phone: "9242262240", clinicName: "City Clinic", countryCode: "+91" },
     });
   });
 
@@ -42,8 +42,38 @@ describe("clinic audit details", () => {
     expect(leadSchema.safeParse({ ...good, clinicName: "x".repeat(121) }).success).toBe(false);
   });
 
+  it("limits Indian mobile input to ten digits, strips formatting and handles pasted country codes", () => {
+    expect(phoneDigitLimit("+91")).toBe(10);
+    expect(phoneDigitLimit("+1")).toBe(10);
+    expect(phoneDigitLimit("+44")).toBe(10);
+    expect(limitPhoneInput("9242262240999", "+91")).toBe("9242262240");
+    expect(limitPhoneInput("+91 92422-62240", "+91")).toBe("9242262240");
+    expect(limitPhoneInput("09242262240", "+91")).toBe("9242262240");
+    expect(limitPhoneInput("924ab2262240", "+91")).toBe("9242262240");
+    expect(normalisePhone("924226224", "+91")).toBeNull();
+    expect(normalisePhone("92422622400", "+91")).toBeNull();
+    expect(normaliseCountryCode("+999")).toBeNull();
+    expect(normaliseCountryCode("91")).toBe("+91");
+  });
+
+  it("defaults older submissions to India and validates other calling codes on the server", () => {
+    const answers = Object.fromEntries(AUDIT_QUESTIONS.map((item) => [item.id, "A" as const]));
+    const lead = { name: "Test", phone: "9242262240", clinicName: "Test Clinic", language: "en", answers };
+    expect(leadSchema.parse(lead).countryCode).toBe("+91");
+    expect(leadSchema.safeParse({ ...lead, phone: "924226224" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...lead, phone: "92422622400" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...lead, countryCode: "+999" }).success).toBe(false);
+    const uk = { ...lead, countryCode: "+44", phone: "7700900123" };
+    const parsed = leadSchema.parse(uk);
+    expect(parsed.countryCode).toBe("+44");
+    expect(buildAuditEmail(parsed).text).toContain("Phone number: +44 7700900123");
+    expect(leadSchema.safeParse({ ...uk, phone: "77009" }).success).toBe(false);
+    expect(leadSignature(parsed, answers)).not.toBe(leadSignature({ ...parsed, countryCode: "+91" }, answers));
+    expect(parseStoredAudit({ contact: { name: "Test", phone: "9242262240", clinicName: "Test" } }).contact?.countryCode).toBe("+91");
+  });
+
   it("keeps the details with the stored audit and drops incomplete ones", () => {
-    const contact = { name: "Asha", phone: "9242262240", clinicName: "City Clinic" };
+    const contact = { name: "Asha", phone: "9242262240", clinicName: "City Clinic", countryCode: "+91" };
     expect(parseStoredAudit({ language: "en", answers: {}, contact }).contact).toEqual(contact);
     expect(parseStoredAudit({ language: "en", answers: {}, contact: { name: "Asha" } }).contact).toBeNull();
   });
@@ -70,7 +100,7 @@ describe("clinic audit details", () => {
     });
     const en = getTranslation("en");
     const email = buildAuditEmail(
-      { name: "Asha Roy", phone: "9242262240", clinicName: "City <b>Clinic</b>", language: "bn", answers },
+      { name: "Asha Roy", phone: "9242262240", countryCode: "+91", clinicName: "City <b>Clinic</b>", language: "bn", answers },
       new Date("2026-12-17T18:00:00Z"),
     );
     expect(email.subject).toBe("New clinic audit: City <b>Clinic</b> – Asha Roy");
@@ -91,7 +121,7 @@ describe("clinic audit details", () => {
   it("includes zero scores and tracking gaps in emails for all-D audits in every language", () => {
     const answers = Object.fromEntries(AUDIT_QUESTIONS.map((item) => [item.id, "D" as const]));
     for (const language of ["en", "hi", "bn", "as"] as const) {
-      const email = buildAuditEmail({ name: "Test", phone: "9000000000", clinicName: "Test Clinic", language, answers });
+      const email = buildAuditEmail({ name: "Test", phone: "9000000000", countryCode: "+91", clinicName: "Test Clinic", language, answers });
       expect(email.text).toContain("Patient management & operations: 0% –");
       expect(email.text).toContain("Digital presence & growth: 0% –");
       expect(email.html).toContain("0% –");
@@ -110,7 +140,7 @@ describe("clinic audit details", () => {
   it("reports success only when Resend accepts the email, and sends a repeat with the same key", async () => {
     const answers: Record<string, OptionId> = {};
     for (const item of AUDIT_QUESTIONS) answers[item.id] = "B";
-    const lead = { name: "Test User", phone: "9000000000", clinicName: "Test Clinic", language: "en" as const, answers };
+    const lead = { name: "Test User", phone: "9000000000", countryCode: "+91", clinicName: "Test Clinic", language: "en" as const, answers };
     const names = ["RESEND_API_KEY", "AUDIT_RECIPIENT_EMAIL", "AUDIT_FROM_EMAIL"] as const;
     const previous = names.map((name) => process.env[name]);
     process.env["RESEND_API_KEY"] = "re_test_key";

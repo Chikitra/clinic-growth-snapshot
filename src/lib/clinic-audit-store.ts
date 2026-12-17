@@ -39,7 +39,8 @@ function parseContact(raw: unknown): AuditContact | null {
     return null;
   }
   if (!name || !phone || !clinicName) return null;
-  return { name, phone, clinicName };
+  const countryCode = record["countryCode"];
+  return { name, phone, clinicName, countryCode: typeof countryCode === "string" ? countryCode : "+91" };
 }
 
 /** Reads a stored value; an older value holding only the answers is still accepted. */

@@ -110,9 +110,12 @@ export interface AuditTranslation {
     text: string;
     nameLabel: string;
     phoneLabel: string;
+    countryCodeLabel: string;
+    countryCodeError: string;
     clinicLabel: string;
     nameError: string;
     phoneError: string;
+    phoneHint: string;
     clinicError: string;
     saving: string;
     saveError: string;

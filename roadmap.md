@@ -1,5 +1,8 @@
 # Current tasks
 
+- [x] Add a country-code field defaulting to +91 and restrict mobile-number digits, with matching server checks.
+- [x] Verify phone entry, country-code saving and translated details screens on mobile and desktop.
+
 - [x] Replace Google Sheets submission with the Vercel-compatible `/api/send-audit-email` endpoint and Resend.
 - [x] Build a professional HTML email containing clinic details, all responses, scores, weaknesses and personalised recommendations.
 - [x] Preserve server-side validation and prevent accidental duplicate emails.
