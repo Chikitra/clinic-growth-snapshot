@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AUDIT_QUESTIONS, type OptionId } from "@/lib/clinic-audit";
 import { getTranslation } from "@/lib/clinic-audit-i18n";
 import { leadSchema, leadSignature, normalisePhone, validateContact } from "@/lib/clinic-audit-lead";
-import { buildResponseCells, LEAD_SHEET_HEADERS } from "@/lib/clinic-audit-lead.server";
+import { appendLeadRow, buildResponseCells, LEAD_SHEET_HEADERS } from "@/lib/clinic-audit-lead.server";
 import { generatePersonalisedReport } from "@/lib/clinic-audit-report";
 import { calculateAuditResults } from "@/lib/clinic-audit-scoring";
 import { parseStoredAudit } from "@/lib/clinic-audit-store";
@@ -94,5 +94,56 @@ describe("clinic audit details", () => {
     expect(leadSignature(contact, { [first]: "A" })).toBe(leadSignature(contact, { [first]: "A" }));
     expect(leadSignature(contact, { [first]: "A" })).not.toBe(leadSignature(contact, { [first]: "B" }));
     expect(leadSignature(contact, {})).not.toBe(leadSignature({ ...contact, name: "Ravi" }, {}));
+  });
+
+  it("uses a Google service account directly when one is configured for Vercel", async () => {
+    const keyPair = await crypto.subtle.generateKey(
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["sign", "verify"],
+    );
+    const exportedKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+    const base64 = Buffer.from(exportedKey).toString("base64");
+    const pem = `-----BEGIN PRIVATE KEY-----\n${base64.match(/.{1,64}/g)?.join("\n")}\n-----END PRIVATE KEY-----\n`;
+    const previous = process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
+    process.env["GOOGLE_SERVICE_ACCOUNT_JSON"] = JSON.stringify({
+      client_email: "audit@example.iam.gserviceaccount.com",
+      private_key: pem,
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "test-access-token" }) })
+      .mockResolvedValueOnce({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    const answers: Record<string, OptionId> = {};
+    for (const item of AUDIT_QUESTIONS) answers[item.id] = "B";
+
+    try {
+      await appendLeadRow(
+        { name: "Test User", phone: "9000000000", clinicName: "Test Clinic", language: "en", answers },
+        new Date("2026-12-17T18:00:00Z"),
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const tokenCall = fetchMock.mock.calls[0];
+      const appendCall = fetchMock.mock.calls[1];
+      expect(tokenCall?.[0]).toBe("https://oauth2.googleapis.com/token");
+      const tokenBody = (tokenCall?.[1] as RequestInit | undefined)?.body as URLSearchParams;
+      expect(tokenBody.get("assertion")).toBeTruthy();
+      expect(appendCall?.[0]).toBe(
+        "https://sheets.googleapis.com/v4/spreadsheets/1BfsjgCo45RmM3TbpYfi6_zOtcHHL_v6iqU81dz_-0Fg/values/Sheet1!A:U:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+      );
+      expect((appendCall?.[1] as RequestInit | undefined)?.headers).toMatchObject({
+        Authorization: "Bearer test-access-token",
+      });
+    } finally {
+      if (previous === undefined) delete process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
+      else process.env["GOOGLE_SERVICE_ACCOUNT_JSON"] = previous;
+      vi.unstubAllGlobals();
+    }
   });
 });
