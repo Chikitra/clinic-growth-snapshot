@@ -119,8 +119,8 @@ export function ClinicAuditDetails() {
     <ClinicAuditShell ready={ready}>
       <div className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-8 sm:px-6 sm:py-12">
         {ready ? (
-          <section className="audit-copy-enter rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-9">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+          <section className="audit-copy-enter rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-9">
+            <span className="flex size-12 items-center justify-center rounded-2xl audit-marker">
               <UserRound className="size-6" strokeWidth={1.8} aria-hidden="true" />
             </span>
             <h1 className="text-balance mt-5 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-foreground sm:text-3xl">
@@ -184,7 +184,7 @@ export function ClinicAuditDetails() {
               <button
                 type="submit"
                 disabled={mutation.isPending}
-                className="col-span-2 mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 py-3 text-center text-base font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+                className="col-span-2 mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border audit-action px-6 py-3 text-center text-base font-semibold transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
               >
                 {mutation.isPending ? d.saving : t.ui.completeAudit}
                 {mutation.isPending ? null : <ArrowRight className="size-4 shrink-0" aria-hidden="true" />}

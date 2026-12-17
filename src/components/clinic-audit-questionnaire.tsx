@@ -78,10 +78,10 @@ export function ClinicAuditQuestionnaire() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-primary-foreground/15"
+            className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-primary-foreground/15"
           >
             <div
-              className="h-full rounded-full bg-brand-bright transition-[width] duration-500 ease-out"
+              className="h-full rounded-full audit-progress motion-reduce:transition-none transition-[width] duration-500 ease-out"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -92,12 +92,12 @@ export function ClinicAuditQuestionnaire() {
 
         <section
           key={current.id}
-          className="audit-copy-enter mt-5 rounded-3xl border border-brand-muted/30 bg-card p-4 text-card-foreground shadow-audit sm:mt-7 sm:p-8"
+          className="audit-copy-enter mt-5 rounded-3xl border audit-panel p-4 text-card-foreground shadow-audit sm:mt-7 sm:p-8"
         >
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold tabular-nums text-accent-foreground"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full audit-marker text-sm font-bold tabular-nums"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -149,7 +149,7 @@ export function ClinicAuditQuestionnaire() {
             type="button"
             onClick={handleNext}
             disabled={!nextEnabled}
-            className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-4 text-center text-sm leading-tight sm:px-6 font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
+            className="inline-flex min-h-12 min-w-32 items-center justify-center gap-2 rounded-full border audit-action px-4 text-center text-sm leading-tight sm:px-6 font-semibold transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {t.ui.next}
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -179,7 +179,7 @@ function AnswerCard({
       onClick={onSelect}
       className={`group grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-3.5 text-left transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:px-5 sm:py-4 ${
         selected
-          ? "border-cta bg-cta text-cta-foreground shadow-cta"
+          ? "audit-choice-selected"
           : "border-border bg-surface-subtle text-foreground hover:border-brand-muted hover:bg-accent"
       }`}
     >
@@ -187,7 +187,7 @@ function AnswerCard({
         aria-hidden="true"
         className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors duration-200 ${
           selected
-            ? "bg-cta-foreground text-cta"
+            ? "audit-marker"
             : "bg-card text-accent-foreground ring-1 ring-border group-hover:ring-brand-muted"
         }`}
       >

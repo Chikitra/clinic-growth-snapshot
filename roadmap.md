@@ -1,5 +1,8 @@
 # Current tasks
 
+- [x] Extend vibrant mint-and-teal styling across the welcome, language, questions, details and results pages without changing the audit flow.
+- [x] Verify the refreshed journey in all four languages on mobile and desktop.
+
 - [x] Add top results consultation buttons before report content, preserving the bottom WhatsApp CTA.
 - [x] Connect the official Calendly consultation URL supplied by the owner.
 - [x] Verify top consultation CTAs in all four languages on mobile and desktop.

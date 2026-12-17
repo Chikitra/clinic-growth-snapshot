@@ -25,8 +25,8 @@ export function ClinicAuditLanguage() {
   return (
     <ClinicAuditShell ready={hydrated} language={selected ?? "en"} languageSwitch={false}>
       <div className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-8 sm:px-6 sm:py-12">
-        <section className="audit-copy-enter rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-9">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+        <section className="audit-copy-enter rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-9">
+          <span className="flex size-12 items-center justify-center rounded-2xl audit-marker">
             <Languages className="size-6" strokeWidth={1.8} aria-hidden="true" />
           </span>
           <h1
@@ -56,7 +56,7 @@ export function ClinicAuditLanguage() {
                   onClick={() => setPicked(item.code)}
                   className={`relative flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-5 text-center transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                     isSelected
-                      ? "border-cta bg-cta text-cta-foreground shadow-cta"
+                      ? "audit-choice-selected"
                       : "border-border bg-surface-subtle text-foreground hover:border-brand-muted hover:bg-accent"
                   }`}
                 >
@@ -66,7 +66,7 @@ export function ClinicAuditLanguage() {
                   {item.code === "en" ? null : (
                     <span
                       lang="en"
-                      className={`text-sm font-medium ${isSelected ? "text-cta-foreground/80" : "text-muted-foreground"}`}
+                      className={`text-sm font-medium ${isSelected ? "text-foreground/80" : "text-muted-foreground"}`}
                     >
                       ({item.englishName})
                     </span>
@@ -85,7 +85,7 @@ export function ClinicAuditLanguage() {
             type="button"
             onClick={handleContinue}
             disabled={!hydrated || !selected}
-            className="mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border border-brand-muted/60 bg-cta px-6 text-base font-semibold text-cta-foreground shadow-cta transition-all duration-200 hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cta"
+            className="mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border audit-action px-6 text-base font-semibold transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {t.ui.continue}
             <ArrowRight className="size-4" aria-hidden="true" />

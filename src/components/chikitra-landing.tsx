@@ -70,7 +70,7 @@ function AuditButton({ closing = false }: { closing?: boolean }) {
   return (
     <Link
       to="/clinic-audit/language"
-      className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full border border-brand-muted/60 bg-cta px-7 py-3.5 text-center font-display text-[0.95rem] font-semibold text-cta-foreground shadow-cta transition-all duration-300 hover:scale-[1.025] hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-primary sm:w-auto"
+      className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full border audit-action px-7 py-3.5 text-center font-display text-[0.95rem] font-semibold transition-all duration-300 hover:scale-[1.025]  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-primary sm:w-auto"
     >
       {closing ? "Start Your Free Clinic Audit" : "Start Free Audit"}
       <ArrowRight
@@ -93,7 +93,7 @@ function AuditPreview() {
         aria-hidden="true"
         className="audit-glow absolute -inset-5 rounded-[2rem] sm:-inset-7"
       />
-      <div className="audit-card-enter relative overflow-hidden rounded-[1.4rem] border border-brand-muted/30 bg-card shadow-audit">
+      <div className="audit-card-enter relative overflow-hidden rounded-[1.4rem] border audit-panel">
         <div className="flex items-center justify-between border-b border-border/80 px-5 py-4 sm:px-7 sm:py-5">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
@@ -184,7 +184,7 @@ function AuditPreview() {
 export function ChikitraLanding() {
   return (
     <div className="min-h-screen overflow-hidden bg-background">
-      <div className="relative bg-primary">
+      <div className="relative audit-backdrop">
         <div
           aria-hidden="true"
           className="audit-dots pointer-events-none absolute inset-0 opacity-35 [mask-image:radial-gradient(ellipse_at_20%_45%,black,transparent_62%)]"

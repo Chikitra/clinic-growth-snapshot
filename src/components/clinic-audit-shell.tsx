@@ -46,7 +46,7 @@ export function ClinicAuditShell({
     <main
       lang={language}
       data-ready={ready ? "true" : "false"}
-      className="relative flex min-h-dvh flex-col bg-primary text-primary-foreground"
+      className="relative flex min-h-dvh flex-col audit-backdrop text-primary-foreground"
     >
       <div aria-hidden="true" className="audit-dots pointer-events-none absolute inset-0 opacity-20" />
       <div aria-hidden="true" className="audit-glow pointer-events-none absolute inset-0" />

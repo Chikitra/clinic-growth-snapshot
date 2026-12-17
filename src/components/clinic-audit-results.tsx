@@ -93,7 +93,7 @@ export function ClinicAuditResults() {
     return (
       <ClinicAuditShell ready={hydrated}>
         <div className="relative mx-auto flex w-full max-w-lg flex-1 items-center px-5 py-10 sm:px-6">
-          <div className="min-h-64 w-full rounded-3xl border border-brand-muted/30 bg-card p-8 text-center text-card-foreground shadow-audit sm:p-12">
+          <div className="min-h-64 w-full rounded-3xl border audit-panel p-8 text-center text-card-foreground shadow-audit sm:p-12">
             {hydrated ? (
               <>
                 <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
@@ -192,7 +192,7 @@ export function ClinicAuditResults() {
         <section
           aria-labelledby="strengths-heading"
           data-testid="strengths"
-          className="mt-8 rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-8"
+          className="mt-8 rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-8"
         >
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-score-strong/15 text-score-strong">
@@ -230,7 +230,7 @@ export function ClinicAuditResults() {
           <section
             aria-labelledby="opportunities-heading"
             data-testid="all-strong"
-            className="mt-8 rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-8"
+            className="mt-8 rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-8"
           >
             <h2
               id="opportunities-heading"
@@ -276,7 +276,7 @@ export function ClinicAuditResults() {
         {report.visibilityGaps.length > 0 ? (
           <section
             aria-labelledby="tracking-heading"
-            className="mt-8 rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-8"
+            className="mt-8 rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-8"
           >
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -310,7 +310,7 @@ export function ClinicAuditResults() {
         <section
           aria-labelledby="help-heading"
           data-testid="chikitra-help"
-          className="mt-8 rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-8"
+          className="mt-8 rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-8"
         >
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -352,7 +352,7 @@ export function ClinicAuditResults() {
           )}
         </section>
 
-        <details className="group mt-8 rounded-3xl border border-brand-muted/30 bg-card text-card-foreground shadow-audit">
+        <details className="group mt-8 rounded-3xl border audit-panel text-card-foreground shadow-audit">
           <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl p-5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:px-8 sm:py-6 [&::-webkit-details-marker]:hidden">
             <span className="min-w-0">
               <span className="block font-display text-lg font-bold tracking-[-0.015em] text-foreground sm:text-xl">
@@ -468,7 +468,7 @@ function OpportunityCard({
       data-testid="opportunity"
       data-kind={opportunity.kind}
       data-question={opportunity.questionId}
-      className="rounded-3xl border border-brand-muted/30 bg-card p-5 text-card-foreground shadow-audit sm:p-8"
+      className="rounded-3xl border audit-panel p-5 text-card-foreground shadow-audit sm:p-8"
     >
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
         <span
@@ -570,7 +570,7 @@ function ScoreCard({
     <section
       aria-labelledby={headingId}
       data-testid={`score-card-${score.section}`}
-      className="flex flex-col rounded-3xl border border-brand-muted/30 bg-card p-5 text-center text-card-foreground shadow-audit sm:p-7"
+      className="flex flex-col rounded-3xl border audit-panel p-5 text-center text-card-foreground shadow-audit sm:p-7"
     >
       <h2
         id={headingId}
