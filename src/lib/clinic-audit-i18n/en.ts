@@ -275,10 +275,10 @@ export const en: AuditTranslation = {
     trackingTitle: "Areas Where Better Tracking Could Help",
     trackingText:
       "Some areas of your clinic's operations or digital presence may not currently be measured consistently. Better visibility can help you identify where improvements may be useful.",
-    trackingNote: "These areas were not scored and have not lowered either result.",
+    trackingNote: "Answers indicating a tracking gap receive 0 points and count towards your scores. A tracking gap does not confirm poor performance.",
     insightsTitle: "What Your Answers Reveal",
     insightsIntro: "Observations based on the answer you chose for each question.",
-    notScored: "Not scored",
+    notScored: "0 points · Tracking gap",
     youAnswered: "you answered {option}",
     reviewAnswers:
       "Review My Answers",

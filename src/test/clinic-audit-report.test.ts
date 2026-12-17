@@ -61,6 +61,17 @@ describe("personalised clinic audit report", () => {
     expect(result.whatsappMessage).toBe(getTranslation("en").report.ui.whatsappMessageStrong);
   });
 
+  it("shows zero scores for all-D answers in every language, retaining visibility gaps and no invented strengths", () => {
+    for (const language of LANGUAGE_CODES) {
+      const result = report("DDDDDDDDDD", language);
+      expect(result.operational.score).toBe(0);
+      expect(result.digital.score).toBe(0);
+      expect(result.visibilityGaps).toHaveLength(10);
+      expect(result.strengths).toEqual([]);
+      expect(result.opportunities.every((item) => item.kind === "visibility")).toBe(true);
+    }
+  });
+
   it("shows fewer than three opportunities when the answers hold fewer", () => {
     const result = report("AAAAAAAAAB");
     expect(result.opportunities.map((item) => item.questionId)).toEqual(["digital-patient-acquisition"]);
@@ -138,8 +149,8 @@ describe("personalised clinic audit report", () => {
         ["whatsapp-phone-enquiries", "C", 2],
         ["patient-follow-ups", "B", 3],
       ]);
-      expect(item.operational.score).toBe(73);
-      expect(item.digital.score).toBe(56);
+      expect(item.operational.score).toBe(61);
+      expect(item.digital.score).toBe(42);
       expect(item.opportunities[0]?.title).toBe(
         getTranslation(item.language).report.questions["unconverted-enquiries"].opportunities.C.title,
       );

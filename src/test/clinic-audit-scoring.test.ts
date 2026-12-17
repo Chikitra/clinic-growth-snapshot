@@ -40,42 +40,55 @@ describe("clinic audit scoring", () => {
     expect(results.digital).toMatchObject({ percentage: 33.33, pointsObtained: 4 });
   });
 
-  it("shows no percentage and insufficient coverage when every answer is D", () => {
+  it("scores every D answer as zero, including it in the denominator while retaining tracking gaps", () => {
     const results = calculateAuditResults(answers("DDDDDDDDDD"));
     for (const score of [results.operational, results.digital]) {
-      expect(score.score).toBeNull();
-      expect(score.percentage).toBeNull();
-      expect(score.coverage).toBe("none");
+      expect(score.score).toBe(0);
+      expect(score.percentage).toBe(0);
+      expect(score.coverage).toBe("full");
       expect(getScoreInterpretation(score.percentage, score.section)).toBe(
-        "Insufficient assessment coverage",
+        getTranslation("en").results.interpretations[score.section].review,
       );
-      expect(score.maximumPoints).toBe(0);
+      expect(score.maximumPoints).toBe(score.questionsInSection * 3);
+      expect(score.questionsAssessed).toBe(score.questionsInSection);
+      expect(score.questionsAnswered).toBe(score.questionsInSection);
     }
     expect(results.operational.visibilityGaps).toBe(6);
     expect(results.digital.visibilityGaps).toBe(4);
     expect(results.visibilityGaps).toHaveLength(10);
   });
 
-  it("leaves D answers out of the denominator: A, B, C, A, D, B is 11 / 15 = 73.3%", () => {
+  it("includes D in the denominator: A, B, C, A, D, B is 11 / 18 = 61.11%", () => {
     const score = calculateOperationalScore(answers("ABCADB"));
     expect(score).toMatchObject({
       pointsObtained: 11,
-      maximumPoints: 15,
-      percentage: 73.33,
-      score: 73,
-      questionsAssessed: 5,
+      maximumPoints: 18,
+      percentage: 61.11,
+      score: 61,
+      questionsAssessed: 6,
       visibilityGaps: 1,
       answerCounts: { A: 2, B: 2, C: 1, D: 1 },
-      band: "good",
+      band: "fair",
     });
     expect(getScoreInterpretation(score.percentage)).toBe(
-      "Generally organised, with opportunities to improve",
+      "Several processes may benefit from improvement",
     );
   });
 
+  it("gives D fewer points than C and lowers the score when A is changed to D", () => {
+    const withC = calculateAuditResults(answers("CAAAAAAAAC"));
+    const withD = calculateAuditResults(answers("DAAAAAAAAD"));
+    expect(withC.operational.pointsObtained).toBe(16);
+    expect(withD.operational.pointsObtained).toBe(15);
+    expect(withC.digital.pointsObtained).toBe(10);
+    expect(withD.digital.pointsObtained).toBe(9);
+    expect(withD.operational.percentage).toBe(83.33);
+    expect(withD.digital.percentage).toBe(75);
+  });
+
   it("recalculates when an earlier answer is changed", () => {
-    expect(calculateOperationalScore(answers("ABCADB")).percentage).toBe(73.33);
-    expect(calculateOperationalScore(answers("CBCADB")).percentage).toBe(60);
+    expect(calculateOperationalScore(answers("ABCADB")).percentage).toBe(61.11);
+    expect(calculateOperationalScore(answers("CBCADB")).percentage).toBe(50);
   });
 
   it("uses only questions 1–6 for the operational score and 7–10 for the digital score", () => {
@@ -103,12 +116,13 @@ describe("clinic audit scoring", () => {
     expect(partial).toMatchObject({ percentage: 83.33, questionsAssessed: 2, visibilityGaps: 0 });
   });
 
-  it("labels a score based on few scorable answers as limited coverage", () => {
-    expect(calculateOperationalScore(answers("ADDDDD")).coverage).toBe("limited");
-    expect(calculateOperationalScore(answers("AADDDD")).coverage).toBe("limited");
-    expect(calculateOperationalScore(answers("AAADDD")).coverage).toBe("partial");
+  it("counts D as an assessed answer and reserves limited coverage for missing answers", () => {
+    expect(calculateOperationalScore(answers("ADDDDD")).coverage).toBe("full");
+    expect(calculateOperationalScore(answers("AADDDD")).coverage).toBe("full");
+    expect(calculateOperationalScore(answers("AAADDD")).coverage).toBe("full");
     expect(calculateOperationalScore(answers("AAAAAA")).coverage).toBe("full");
-    expect(calculateDigitalScore(answers("AAAAAAADDD")).coverage).toBe("limited");
+    expect(calculateDigitalScore(answers("AAAAAAADDD")).coverage).toBe("full");
+    expect(calculateOperationalScore(answers("AD")).coverage).toBe("limited");
   });
 
   it("maps percentages to the interpretation bands", () => {

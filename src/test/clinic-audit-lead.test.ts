@@ -78,14 +78,25 @@ describe("clinic audit details", () => {
     expect(email.html).not.toContain("<b>Clinic</b>");
     expect(email.text).toContain("Phone number: +91 9242262240");
     expect(email.text).toContain("Audit language: Bengali");
-    expect(email.text).toContain("Patient management & operations: 73% – Generally organised, with opportunities to improve");
-    expect(email.text).toContain("Digital presence & growth: 56% – Several opportunities to strengthen your digital presence");
+    expect(email.text).toContain("Patient management & operations: 61% – Several processes may benefit from improvement");
+    expect(email.text).toContain("Digital presence & growth: 42% – Significant opportunities to review and strengthen your digital presence");
     expect(email.text).toContain(`Q1. ${en.questions["appointment-no-shows"].topic}: A – ${en.questions["appointment-no-shows"].options.A}`);
     expect(email.text).toContain(`Q10. ${en.questions["digital-patient-acquisition"].topic}: D – ${en.questions["digital-patient-acquisition"].options.D}`);
     const top = en.report.questions["unconverted-enquiries"];
     expect(email.text).toContain(`1. ${top.opportunities.C.title}`);
     expect(email.text).toContain(`   - ${top.steps.process[0]}`);
     expect(email.text).toContain(`- ${en.questions["reception-workload"].gapLabel}`);
+  });
+
+  it("includes zero scores and tracking gaps in emails for all-D audits in every language", () => {
+    const answers = Object.fromEntries(AUDIT_QUESTIONS.map((item) => [item.id, "D" as const]));
+    for (const language of ["en", "hi", "bn", "as"] as const) {
+      const email = buildAuditEmail({ name: "Test", phone: "9000000000", clinicName: "Test Clinic", language, answers });
+      expect(email.text).toContain("Patient management & operations: 0% –");
+      expect(email.text).toContain("Digital presence & growth: 0% –");
+      expect(email.html).toContain("0% –");
+      expect(email.text).toContain("TRACKING GAPS (D ANSWERS)");
+    }
   });
 
   it("saves again only when the details or the answers have changed", () => {

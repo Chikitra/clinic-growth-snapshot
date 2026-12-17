@@ -13,15 +13,15 @@ import { getTranslation, type LanguageCode } from "./clinic-audit-i18n";
 /**
  * Clinic audit scoring engine. Two independent, indicative self-assessment
  * scores are calculated from the answers; they are never combined.
- * D is not scored: it is a visibility gap and is left out of the denominator.
+ * D receives zero points and counts in the denominator, while remaining a visibility gap.
  * Results are language-neutral (ids, numbers, bands); their wording is looked
  * up in the translation dictionary, so every language gets the same scores.
  */
-export const OPTION_POINTS: Readonly<Record<OptionId, number | null>> = {
+export const OPTION_POINTS: Readonly<Record<OptionId, number>> = {
   A: 3,
   B: 2,
   C: 1,
-  D: null,
+  D: 0,
 };
 export const MAX_POINTS_PER_QUESTION = 3;
 
@@ -63,7 +63,7 @@ export interface SectionScore {
   maximumPoints: number;
   questionsInSection: number;
   questionsAnswered: number;
-  /** Questions answered A, B or C. */
+  /** Questions answered A, B, C or D; D receives zero points. */
   questionsAssessed: number;
   /** Questions answered D. */
   visibilityGaps: number;
@@ -120,7 +120,6 @@ export function calculateSectionScore(
   let questionsAssessed = 0;
   for (const optionId of OPTION_IDS) {
     const points = OPTION_POINTS[optionId];
-    if (points === null) continue;
     pointsObtained += points * answerCounts[optionId];
     questionsAssessed += answerCounts[optionId];
   }
@@ -143,7 +142,7 @@ export function calculateSectionScore(
     pointsObtained,
     maximumPoints,
     questionsInSection: sectionQuestions.length,
-    questionsAnswered: questionsAssessed + answerCounts.D,
+    questionsAnswered: questionsAssessed,
     questionsAssessed,
     visibilityGaps: answerCounts.D,
     answerCounts,
@@ -191,7 +190,7 @@ export function generateAnswerInsights(
       questionNumber: index + 1,
       section: item.section,
       optionId,
-      isVisibilityGap: OPTION_POINTS[optionId] === null,
+      isVisibilityGap: optionId === "D",
     });
   });
   return insights;

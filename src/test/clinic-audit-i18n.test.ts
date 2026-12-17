@@ -87,8 +87,8 @@ describe("clinic audit languages", () => {
       return calculateAuditResults(stored.answers);
     });
     for (const result of scores) expect(result).toEqual(scores[0]);
-    expect(scores[0]?.operational).toMatchObject({ pointsObtained: 11, maximumPoints: 15, score: 73 });
-    expect(scores[0]?.digital).toMatchObject({ pointsObtained: 5, maximumPoints: 9, score: 56 });
+    expect(scores[0]?.operational).toMatchObject({ pointsObtained: 11, maximumPoints: 18, score: 61 });
+    expect(scores[0]?.digital).toMatchObject({ pointsObtained: 5, maximumPoints: 12, score: 42 });
     expect(getScoreInterpretation(73.33, "operational", "bn")).toBe(
       getTranslation("bn").results.interpretations.operational.good,
     );
