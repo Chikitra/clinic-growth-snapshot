@@ -1,4 +1,9 @@
 import type { AuditQuestionId, AuditSection, OptionId } from "../clinic-audit";
+import type {
+  ChikitraServiceId,
+  OpportunityKind,
+  OpportunityOption,
+} from "../clinic-audit-report";
 import type { ScoreBand } from "../clinic-audit-scoring";
 
 export const LANGUAGE_CODES = ["en", "hi", "bn", "as"] as const;
@@ -13,6 +18,61 @@ export interface QuestionText {
   gapLabel: string;
   /** Observation shown on the results screen for each answer. */
   insights: Readonly<Record<OptionId, string>>;
+}
+
+/** One question's wording for the personalised report. */
+export interface QuestionReportText {
+  /** Positive observation: A is an established practice, B a foundation. */
+  strengths: Readonly<Record<"A" | "B", string>>;
+  opportunities: Readonly<Record<OpportunityOption, { title: string; observation: string }>>;
+  /** Why it matters: for a process answer (B, C) and for a visibility gap (D). */
+  why: Readonly<Record<OpportunityKind, string>>;
+  /** Better-process steps, in order. */
+  steps: Readonly<Record<OpportunityKind, readonly string[]>>;
+}
+
+/** One language's wording for the personalised report. */
+export interface ReportTranslation {
+  ui: {
+    /** {date} */
+    completedOn: string;
+    strengthsTitle: string;
+    strengthsText: string;
+    established: string;
+    foundation: string;
+    noStrengths: string;
+    /** Used when three opportunities are shown. */
+    opportunitiesTitleTop: string;
+    /** Used when fewer than three are shown. */
+    opportunitiesTitle: string;
+    opportunitiesText: string;
+    /** {number} */
+    priority: string;
+    improvementBadge: string;
+    visibilityBadge: string;
+    visibilityNote: string;
+    answerIndicates: string;
+    whyMatters: string;
+    betterProcess: string;
+    chikitraSolution: string;
+    allStrongTitle: string;
+    allStrongText: string;
+    keepImprovingTitle: string;
+    keepImproving: readonly string[];
+    helpTitle: string;
+    helpText: string;
+    helpNote: string;
+    helpNone: string;
+    ctaTitle: string;
+    ctaTitleStrong: string;
+    ctaText: string;
+    ctaButton: string;
+    ctaNote: string;
+    whatsappMessage: string;
+    whatsappMessageStrong: string;
+  };
+  services: Readonly<Record<ChikitraServiceId, { name: string; description: string }>>;
+  questions: Readonly<Record<AuditQuestionId, QuestionReportText>>;
 }
 
 type BandText = Readonly<Record<AuditSection, Readonly<Record<ScoreBand, string>>>>;
@@ -74,12 +134,9 @@ export interface AuditTranslation {
     /** {option} */
     youAnswered: string;
     reviewAnswers: string;
-    continueToReport: string;
     notFinishedTitle: string;
     notFinishedText: string;
     goToQuestionnaire: string;
-    reportTitle: string;
-    reportText: string;
-    backToResults: string;
   };
+  report: ReportTranslation;
 }

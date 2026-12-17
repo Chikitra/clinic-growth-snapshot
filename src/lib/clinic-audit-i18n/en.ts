@@ -1,3 +1,4 @@
+import { reportEn } from "./report/en";
 import type { AuditTranslation } from "./types";
 
 export const en: AuditTranslation = {
@@ -202,9 +203,10 @@ export const en: AuditTranslation = {
   },
   results: {
     auditComplete: "AUDIT COMPLETE",
-    title: "Your Chikitra Clinic Audit Results",
+    title:
+      "Your Personalised Clinic Audit Report",
     intro:
-      "Your responses have been analysed. Here's an overview of your clinic's patient management processes and digital growth readiness.",
+      "Based on your responses, we've identified areas where your clinic may already have good processes in place and where there could be opportunities to improve patient management, daily operations and digital growth.",
     sections: {
       operational: "Patient Management & Operational Efficiency",
       digital: "Digital Presence & Growth Readiness",
@@ -264,14 +266,11 @@ export const en: AuditTranslation = {
     insightsIntro: "Observations based on the answer you chose for each question.",
     notScored: "Not scored",
     youAnswered: "you answered {option}",
-    reviewAnswers: "Review my answers",
-    continueToReport: "Continue to Your Audit Report",
+    reviewAnswers:
+      "Review My Answers",
     notFinishedTitle: "Your audit isn't finished yet",
     notFinishedText: "Answer all ten questions to see your clinic audit results.",
     goToQuestionnaire: "Go to the questionnaire",
-    reportTitle: "Your personalised audit report",
-    reportText:
-      "The detailed report is the next step and is coming soon. Your results are saved for this visit.",
-    backToResults: "Back to my results",
   },
+  report: reportEn,
 };

@@ -10,7 +10,7 @@ import {
 
 /**
  * Holds the visitor's chosen language and audit answers for the whole visit.
- * They are mirrored to sessionStorage as { language, answers } so a refresh or
+ * They are mirrored to sessionStorage as { language, answers, completedAt } so a refresh or
  * the results screen can still read them. Answers are stored as option ids
  * (A–D), never as translated text, so they mean the same in every language.
  */
@@ -20,23 +20,31 @@ const EMPTY: AuditAnswers = {};
 export interface StoredAudit {
   language: LanguageCode | null;
   answers: AuditAnswers;
+  /** ISO date and time the visitor finished the audit, or null. */
+  completedAt: string | null;
 }
 
 /** Reads a stored value; an older value holding only the answers is still accepted. */
 export function parseStoredAudit(raw: unknown): StoredAudit {
-  if (typeof raw !== "object" || raw === null) return { language: null, answers: EMPTY };
+  if (typeof raw !== "object" || raw === null) {
+    return { language: null, answers: EMPTY, completedAt: null };
+  }
   const record = raw as Record<string, unknown>;
   const stored = record["answers"];
   const hasAnswers = typeof stored === "object" && stored !== null;
   const language = record["language"];
+  const completedAt = record["completedAt"];
   return {
     language: isLanguageCode(language) ? language : null,
     answers: sanitizeAnswers(hasAnswers ? stored : raw),
+    completedAt:
+      typeof completedAt === "string" && !Number.isNaN(Date.parse(completedAt)) ? completedAt : null,
   };
 }
 
 let answers: AuditAnswers = EMPTY;
 let language: LanguageCode | null = null;
+let completedAt: string | null = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -45,16 +53,17 @@ function load() {
   loaded = true;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (raw) ({ language, answers } = parseStoredAudit(JSON.parse(raw)));
+    if (raw) ({ language, answers, completedAt } = parseStoredAudit(JSON.parse(raw)));
   } catch {
     answers = EMPTY;
     language = null;
+    completedAt = null;
   }
 }
 
 function commit() {
   try {
-    const stored: StoredAudit = { language, answers };
+    const stored: StoredAudit = { language, answers, completedAt };
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
     // Storage can be unavailable (private mode); the audit stays in memory.
@@ -84,6 +93,23 @@ export function setAuditAnswer(questionId: string, optionId: OptionId) {
   load();
   answers = { ...answers, [questionId]: optionId };
   commit();
+}
+
+/** Records when the visitor finished the audit; finishing again updates it. */
+export function markAuditCompleted(at: Date = new Date()) {
+  load();
+  completedAt = at.toISOString();
+  commit();
+}
+
+function getCompletedAtSnapshot(): string | null {
+  load();
+  return completedAt;
+}
+
+/** When the visitor finished the audit, or null if they have not yet. */
+export function useAuditCompletedAt(): string | null {
+  return useSyncExternalStore(subscribe, getCompletedAtSnapshot, () => null);
 }
 
 /** Changing language never touches the answers. */

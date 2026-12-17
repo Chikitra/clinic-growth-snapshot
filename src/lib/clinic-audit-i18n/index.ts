@@ -8,7 +8,9 @@ export {
   LANGUAGE_CODES,
   type AuditTranslation,
   type LanguageCode,
+  type QuestionReportText,
   type QuestionText,
+  type ReportTranslation,
 } from "./types";
 
 /**

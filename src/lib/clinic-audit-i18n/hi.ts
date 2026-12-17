@@ -1,3 +1,4 @@
+import { reportHi } from "./report/hi";
 import type { AuditTranslation } from "./types";
 
 export const hi: AuditTranslation = {
@@ -200,9 +201,10 @@ export const hi: AuditTranslation = {
   },
   results: {
     auditComplete: "ऑडिट पूरा हुआ",
-    title: "आपके Chikitra क्लिनिक ऑडिट के नतीजे",
+    title:
+      "आपकी व्यक्तिगत क्लिनिक ऑडिट रिपोर्ट",
     intro:
-      "आपके उत्तरों का विश्लेषण कर लिया गया है। यहाँ आपके क्लिनिक की मरीज़ प्रबंधन प्रक्रियाओं और डिजिटल ग्रोथ की तैयारी की एक झलक है।",
+      "आपके उत्तरों के आधार पर हमने देखा है कि आपके क्लिनिक में कहाँ अच्छी प्रक्रियाएँ पहले से हो सकती हैं, और कहाँ मरीज़ों की देखरेख, रोज़ के कामकाज और डिजिटल ग्रोथ को बेहतर करने के मौक़े हो सकते हैं।",
     sections: {
       operational: "मरीज़ प्रबंधन और कामकाज की दक्षता",
       digital: "डिजिटल मौजूदगी और ग्रोथ की तैयारी",
@@ -262,14 +264,11 @@ export const hi: AuditTranslation = {
     insightsIntro: "हर प्रश्न के लिए आपके चुने हुए उत्तर पर आधारित टिप्पणियाँ।",
     notScored: "स्कोर नहीं किया गया",
     youAnswered: "आपका उत्तर: {option}",
-    reviewAnswers: "मेरे उत्तर दोबारा देखें",
-    continueToReport: "अपनी ऑडिट रिपोर्ट की ओर बढ़ें",
+    reviewAnswers:
+      "मेरे उत्तर दोबारा देखें",
     notFinishedTitle: "आपका ऑडिट अभी पूरा नहीं हुआ है",
     notFinishedText: "अपने क्लिनिक ऑडिट के नतीजे देखने के लिए सभी दस प्रश्नों के उत्तर दें।",
     goToQuestionnaire: "प्रश्नावली पर जाएँ",
-    reportTitle: "आपकी व्यक्तिगत ऑडिट रिपोर्ट",
-    reportText:
-      "विस्तृत रिपोर्ट अगला चरण है और जल्द ही उपलब्ध होगी। आपके नतीजे इस विज़िट के लिए सुरक्षित हैं।",
-    backToResults: "मेरे नतीजों पर वापस जाएँ",
   },
+  report: reportHi,
 };

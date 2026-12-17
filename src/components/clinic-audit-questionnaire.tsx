@@ -4,7 +4,12 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { ClinicAuditShell } from "@/components/clinic-audit-shell";
 import { AUDIT_QUESTIONS, canProceed, OPTION_IDS, progressPercent, type OptionId } from "@/lib/clinic-audit";
 import { fill } from "@/lib/clinic-audit-i18n";
-import { setAuditAnswer, useAuditAnswers, useAuditTranslation } from "@/lib/clinic-audit-store";
+import {
+  markAuditCompleted,
+  setAuditAnswer,
+  useAuditAnswers,
+  useAuditTranslation,
+} from "@/lib/clinic-audit-store";
 
 const TOTAL = AUDIT_QUESTIONS.length;
 
@@ -50,6 +55,7 @@ export function ClinicAuditQuestionnaire() {
   function handleNext() {
     if (!canProceed(current, answers)) return;
     if (isLast) {
+      markAuditCompleted();
       void navigate({ to: "/clinic-audit/results" });
       return;
     }
